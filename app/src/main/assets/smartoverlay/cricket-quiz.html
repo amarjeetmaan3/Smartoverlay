@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricket Quiz Control | Smart Overlay</title>
+<style>
+:root{color-scheme:dark;--bg:#071018;--panel:#101e29;--line:#254252;--mint:#8df3c1;--gold:#f4c86a;--muted:#9bb2bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#19483f 0,transparent 55%),#071018;color:#eef8f4;font:15px system-ui,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,42px);border-bottom:1px solid #244139;background:#071018dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-size:12px;letter-spacing:.2em;color:var(--mint);font-weight:800}.back{color:#d8eee5;text-decoration:none;border:1px solid #35534c;border-radius:9px;padding:9px 13px}
+main{max-width:1120px;margin:0 auto;padding:26px 18px 60px}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.24em;font-weight:800}.hero h1{font-size:clamp(28px,5vw,48px);margin:7px 0 4px;letter-spacing:-.04em}.hero p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.card{background:linear-gradient(145deg,#12232d,#0b1720);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0003}.card h2{font-size:16px;margin:0 0 14px}.drop{border:1px dashed #477568;background:#0a191c;border-radius:14px;padding:20px;text-align:center}.drop strong{display:block;color:var(--mint);margin-bottom:5px}.drop small,.hint{color:var(--muted)}input[type=file]{max-width:100%;margin-top:12px;color:#c8d8d2}textarea{width:100%;min-height:110px;margin-top:12px;background:#071219;color:#eaf8f1;border:1px solid #29424b;border-radius:10px;padding:12px;font:12px ui-monospace,monospace}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}button{border:1px solid #3c6559;background:#17382f;color:#eafff4;padding:11px 15px;border-radius:10px;font-weight:750;cursor:pointer}button.primary{background:linear-gradient(120deg,#a7f3cb,#5ecb9b);color:#062017;border:0}button.gold{background:#40341c;border-color:#806a36;color:#ffe5a2}button.ghost{background:#13232b;border-color:#2d4650}button:disabled{opacity:.4;cursor:not-allowed}.status{font-size:13px;color:var(--mint);min-height:20px;margin-top:12px}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.stat{background:#0a171e;border:1px solid #1e3943;border-radius:12px;padding:12px}.stat b{display:block;font-size:24px;color:var(--mint)}.stat span{font-size:11px;color:var(--muted)}.current{font-size:16px;line-height:1.45;padding:15px;background:#09151b;border-radius:12px;border:1px solid #1e3943;min-height:85px}.options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.option{background:#11232b;border:1px solid #2b4651;border-radius:10px;padding:11px;font-size:13px}.option b{color:var(--gold);margin-right:7px}.pill{display:inline-block;border:1px solid #42675b;color:var(--mint);border-radius:30px;padding:5px 10px;font-size:11px;letter-spacing:.08em}.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.controls button{min-height:48px}.wide{grid-column:1/-1}.note{font-size:12px;line-height:1.5;color:var(--muted);margin-top:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.options{grid-template-columns:1fr}.statrow{grid-template-columns:repeat(3,1fr)}header{position:static}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">SMART OVERLAY / LIVE GRAPHICS</div><div style="font-weight:800;margin-top:4px">CRICKET QUIZ CONTROL</div></div><a class="back" href="controller.html">← Back to Controller</a></header>
+<main>
+<section class="hero"><div><div class="eyebrow">LIVE INTERACTIVE GRAPHIC</div><h1>Cricket Quiz</h1><p>Load your questions, control the reveal, and send the graphic live.</p></div><span class="pill" id="connection">CONNECTING…</span></section>
+<div class="grid">
+<section class="card"><h2>01 / Question Library</h2>
+<div class="drop"><strong>Import a CSV question sheet</strong><small>50 or more questions · UTF-8 CSV · One correct answer per row</small><br><a href="cricket-quiz-sample.csv" download style="display:inline-block;margin-top:9px;color:#a7f3cb">Download sample CSV template</a><br><input id="csvFile" type="file" accept=".csv,text/csv"></div>
+<textarea id="csvPaste" placeholder="Or paste CSV here: Question,Option A,Option B,Option C,Option D,Correct Answer,Explanation"></textarea>
+<div class="actions"><button class="primary" id="importBtn">Import Questions</button><button class="ghost" id="sampleBtn">Load 5 Sample Questions</button><button class="ghost" id="clearBtn">Clear Library</button></div>
+<div class="statrow"><div class="stat"><b id="total">0</b><span>QUESTIONS</span></div><div class="stat"><b id="number">—</b><span>CURRENT</span></div><div class="stat"><b id="answered">HIDDEN</b><span>ANSWER STATE</span></div></div>
+<div class="hint" id="importStatus">CSV columns: Question, Option A, Option B, Option C, Option D, Correct Answer, Explanation. Correct Answer can be A/B/C/D or the exact option text.</div>
+</section>
+<section class="card"><h2>02 / Live Preview & Controls</h2><div class="current" id="previewQuestion">No question loaded. Import a CSV to begin.</div><div class="options" id="previewOptions"></div>
+<div class="actions"><button class="primary" id="startBtn">Start Quiz</button><button class="gold" id="revealBtn">Reveal Answer</button></div>
+<div class="controls" style="margin-top:12px"><button id="prevBtn">← Previous</button><button id="nextBtn">Next Question →</button><button id="hideBtn">Hide Answer</button><button id="resetBtn" class="ghost">Reset Quiz</button><button id="showBtn" class="wide gold">SHOW GRAPHIC LIVE</button></div>
+<p class="note">The overlay graphic updates live through your existing Firebase Realtime Database. Keep this controller open while streaming. The display link below is intended for OBS Browser Source.</p>
+<div class="actions"><button class="ghost" id="copyLink">Copy Overlay Link</button><a class="back" id="openOverlay" href="cricket-quiz-overlay.html" target="_blank" rel="noopener">Open Live Screen ↗</a></div>
+<div class="status" id="status" aria-live="polite"></div></section>
+</div>
+</main>
+<script type="module">
+import {getData,setData,listenData} from "./js/firebase.js";
+const $=id=>document.getElementById(id),PATH="smartOverlay/cricketQuiz";
+let state={questions:[],index:0,active:false,revealed:false,updatedAt:0},ready=false;
+const sample=[
+{question:"Who holds the record for the most international centuries?",a:"Virat Kohli",b:"Sachin Tendulkar",c:"Ricky Ponting",d:"Kumar Sangakkara",answer:"B",explanation:"Sachin Tendulkar finished his international career with 100 centuries."},
+{question:"Which team won the first Men's Cricket World Cup in 1975?",a:"Australia",b:"India",c:"West Indies",d:"England",answer:"C",explanation:"West Indies won the inaugural World Cup in 1975."},
+{question:"Who has the highest individual score in men's ODI cricket?",a:"Rohit Sharma",b:"Martin Guptill",c:"Virender Sehwag",d:"Chris Gayle",answer:"A",explanation:"Rohit Sharma scored 264 against Sri Lanka in 2014."},
+{question:"Which bowler took all 10 wickets in a Test innings in 2021?",a:"Nathan Lyon",b:"Ajaz Patel",c:"Ravichandran Ashwin",d:"James Anderson",answer:"B",explanation:"Ajaz Patel took 10 for 119 against India in Mumbai in 2021."},
+{question:"Which country hosted the first men's T20 World Cup in 2007?",a:"South Africa",b:"England",c:"India",d:"Australia",answer:"A",explanation:"The inaugural tournament was hosted in South Africa."}
+];
+function parseCSV(src){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<src.length;i++){const c=src[i];if(c==='"'&&quoted&&src[i+1]==='"'){cell+='"';i++}else if(c==='"'){quoted=!quoted}else if(c===','&&!quoted){row.push(cell.trim());cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&src[i+1]==="\n")i++;row.push(cell.trim());if(row.some(v=>v!==""))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell.trim());if(row.some(v=>v!==""))rows.push(row);return rows}
+function normalize(rows){if(!rows.length)return[];const norm=s=>String(s||"").replace(/^\uFEFF/,"").toLowerCase().replace(/[^a-z]/g,"");const first=rows[0].map(norm);const hasHeader=first.some(x=>/question|optiona|correctanswer|answer/.test(x));let ix={q:0,a:1,b:2,c:3,d:4,ans:5,exp:6};if(hasHeader){const find=re=>first.findIndex(x=>re.test(x));ix={q:find(/^(question|q)$/),a:find(/^(optiona|a|choicea)$/),b:find(/^(optionb|b|choiceb)$/),c:find(/^(optionc|c|choicec)$/),d:find(/^(optiond|d|choiced)$/),ans:find(/^(correctanswer|answer|correct)$/),exp:find(/^(explanation|reason)$/)};if(ix.q<0&&first.length>1)ix.q=1;if(ix.a<0)ix.a=ix.q+1;if(ix.b<0)ix.b=ix.a+1;if(ix.c<0)ix.c=ix.b+1;if(ix.d<0)ix.d=ix.c+1;if(ix.ans<0)ix.ans=ix.d+1;rows=rows.slice(1)}return rows.map(r=>({question:r[ix.q]||"",a:r[ix.a]||"",b:r[ix.b]||"",c:r[ix.c]||"",d:r[ix.d]||"",answer:(r[ix.ans]||"").trim(),explanation:ix.exp>=0?(r[ix.exp]||""):""})).filter(q=>q.question&&q.a&&q.b&&q.c&&q.d&&q.answer)}
+async function publish(patch){state={...state,...patch,updatedAt:Date.now()};await setData(PATH,state);render()}
+function current(){return state.questions[state.index]||null}
+function answerLetter(q){const raw=(q?.answer||"").trim();const upper=raw.toUpperCase();if(["A","B","C","D"].includes(upper))return upper;return ["a","b","c","d"].find(k=>q?.[k]?.trim().toLowerCase()===raw.toLowerCase())?.toUpperCase()||""}
+function render(){const q=current();$("total").textContent=state.questions.length;$("number").textContent=q?(state.index+1)+" / "+state.questions.length:"—";$("answered").textContent=state.revealed?"REVEALED":"HIDDEN";$("previewQuestion").textContent=q?q.question:"No question loaded. Import a CSV to begin.";$("previewOptions").innerHTML=q?["a","b","c","d"].map(k=>'<div class="option"><b>'+k.toUpperCase()+'</b>'+escapeHtml(q[k])+'</div>').join(""):"";$("connection").textContent=ready?"LIVE SYNC CONNECTED":"CONNECTING…";$("startBtn").disabled=!state.questions.length;$("revealBtn").disabled=!q;$("prevBtn").disabled=!q||state.index===0;$("nextBtn").disabled=!q||state.index>=state.questions.length-1}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function importText(text){const qs=normalize(parseCSV(text));if(!qs.length){$("importStatus").textContent="No valid rows found. Check the CSV column order and correct-answer field.";return}await publish({questions:qs,index:0,active:false,revealed:false});$("importStatus").textContent=qs.length+" questions imported successfully.";$("status").textContent="Question library is ready."}
+$("csvFile").addEventListener("change",async e=>{const f=e.target.files?.[0];if(f)await importText(await f.text())});
+$("importBtn").onclick=()=>importText($("csvPaste").value);
+$("sampleBtn").onclick=()=>publish({questions:sample,index:0,active:false,revealed:false}).then(()=>$("importStatus").textContent="5 sample questions loaded. Replace them with your CSV before your stream.");
+$("clearBtn").onclick=()=>{if(confirm("Clear the question library?"))publish({questions:[],index:0,active:false,revealed:false})};
+$("startBtn").onclick=()=>publish({active:true,index:0,revealed:false});
+$("revealBtn").onclick=()=>publish({active:true,revealed:true});
+$("hideBtn").onclick=()=>publish({revealed:false});
+$("nextBtn").onclick=()=>publish({index:Math.min(state.index+1,state.questions.length-1),active:true,revealed:false});
+$("prevBtn").onclick=()=>publish({index:Math.max(0,state.index-1),active:true,revealed:false});
+$("resetBtn").onclick=()=>publish({index:0,active:false,revealed:false});
+$("showBtn").onclick=()=>publish({active:true});
+const overlayUrl=new URL("cricket-quiz-overlay.html",location.href).href;
+$("openOverlay").href=overlayUrl;
+$("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText(overlayUrl);$("status").textContent="Overlay link copied."}catch{$("status").textContent=overlayUrl}};
+listenData(PATH,data=>{ready=true;if(data){state={...state,...data};render()}else render()});
+try{const existing=await getData(PATH);if(existing)state={...state,...existing};ready=true;render()}catch(e){$("status").textContent="Firebase connection error: "+e.message}
+</script>
+</body></html>
