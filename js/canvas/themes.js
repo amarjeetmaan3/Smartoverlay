@@ -29,12 +29,19 @@ function layout(id,ratio){
  return base.map((b,i)=>mk({...b,bg:p.panel,color:"#fff",bgOpacity: id==="minimal"?84:68,rad:0,bw:id==="minimal"?1:2,bc:p.accent,sh:id==="minimal"?0:16,g2:p.glow,fw:800}));
 }
 export function installThemes(){
- const panel=document.getElementById("sec1");if(!panel||document.getElementById("themeSec"))return;
- const sec=document.createElement("div");sec.className="sec";sec.id="themeSec";
- sec.innerHTML='<h3>🎨 Theme Presets</h3><div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme">Apply Theme</button></div><small>थीम लगाने पर पूरा जुड़ा हुआ लेआउट और चलता हुआ बैकग्राउंड Controller व Live Overlay दोनों पर लागू होगा।</small><div id="themeSwatches" class="row"></div>';
- panel.parentNode.insertBefore(sec,panel.nextSibling);
- const sw=document.getElementById("themeSwatches");
- Object.entries(presets).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name;b.style.cssText="border-color:"+p.accent+";background:linear-gradient(120deg,"+p.bg+","+p.panel+")";b.onclick=()=>{document.getElementById("themePick").value=id;apply(id)};sw.appendChild(b)});
+ const panel=document.getElementById("sec1");if(!panel)return;
+ let sec=document.getElementById("themeSec");
+ if(!sec){
+  sec=document.createElement("div");sec.className="sec";sec.id="themeSec";
+  sec.innerHTML='<h3>🏏 Theme Presets</h3><div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme">Apply Theme</button></div><small>थीम लगाने पर पूरा लेआउट और बैकग्राउंड Controller व Live Overlay पर लागू होगा।</small><div id="themeSwatches" class="row"></div>';
+  panel.parentNode.insertBefore(sec,panel);
+ }
+ const pick=document.getElementById("themePick"),sw=document.getElementById("themeSwatches");
+ if(!pick||!sw)return;
+ if(!sw.dataset.ready){
+  Object.entries(presets).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name;b.style.cssText="border-color:"+p.accent+";background:linear-gradient(120deg,"+p.bg+","+p.panel+")";b.onclick=()=>{pick.value=id;apply(id)};sw.appendChild(b)});
+  sw.dataset.ready="1";
+ }
  function apply(id){const p=presets[id];if(!p)return;St.snap();const ratio=St.S.L.ratio||"16:9";St.S.L.theme=id;St.S.L.layouts[ratio]=layout(id,ratio);St.pubL();document.getElementById("themePick").value=id;window.dispatchEvent(new Event("smartoverlay-theme"));if(window.smartOverlayDraw)window.smartOverlayDraw();}
  document.getElementById("applyTheme").onclick=()=>apply(document.getElementById("themePick").value);
  if(presets[St.S.L.theme])document.getElementById("themePick").value=St.S.L.theme;
