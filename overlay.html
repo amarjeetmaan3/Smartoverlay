@@ -9,6 +9,18 @@ html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden
 #theme-bg[data-theme="studio"]:before{background-image:radial-gradient(ellipse at 10% 20%,#38bdf888 0,transparent 36%),radial-gradient(ellipse at 90% 85%,#2563eb99 0,transparent 40%),linear-gradient(120deg,#041523,#0d3650,#071b2b);animation:bgStudio 14s ease-in-out infinite alternate}
 #theme-bg[data-theme="cosmic"]:before{background-image:radial-gradient(ellipse at 20% 30%,#a855f799 0,transparent 38%),radial-gradient(ellipse at 80% 70%,#312e8199 0,transparent 42%),linear-gradient(130deg,#10051f,#32105a,#080d2c);animation:bgCosmic 18s ease-in-out infinite alternate}
 #theme-bg[data-theme="minimal"]:before{inset:0;background-image:linear-gradient(115deg,#101820,#263746,#172b38,#101820);background-size:250% 250%;animation:bgMinimal 20s ease-in-out infinite alternate}
+#theme-bg[data-theme="cricket"]{background:#041b12}
+#theme-bg[data-theme="cricket"]:before{inset:-8%;background-image:
+radial-gradient(ellipse at 12% 14%,#fff9 0,transparent 5%),
+radial-gradient(ellipse at 88% 14%,#fff9 0,transparent 5%),
+radial-gradient(ellipse at 50% 8%,#fef08a66 0,transparent 25%),
+repeating-radial-gradient(circle at 50% 112%,#166534 0 2%,#052e16 2.2% 4%,transparent 4.2% 7%),
+linear-gradient(180deg,#071a2d 0%,#123d36 46%,#14532d 72%,#052e16 100%);
+background-size:100% 100%;animation:cricketStadium 18s ease-in-out infinite alternate}
+#theme-bg[data-theme="cricket"]:after{content:"🏏";position:absolute;right:6%;bottom:4%;font-size:clamp(48px,10vw,130px);opacity:.72;text-shadow:0 0 24px #facc15aa;animation:cricketBat 7s ease-in-out infinite alternate}
+@keyframes cricketStadium{0%{background-position:0% 0%;filter:saturate(.9) brightness(.85)}100%{background-position:100% 100%;filter:saturate(1.25) brightness(1.12)}}
+@keyframes cricketBat{0%{transform:translate(-2%,0) rotate(-8deg);opacity:.45}100%{transform:translate(1%,-3%) rotate(8deg);opacity:.85}}
+
 @keyframes bgNeon{0%{background-position:0% 20%;transform:rotate(0deg) scale(1)}100%{background-position:100% 80%;transform:rotate(5deg) scale(1.08)}}
 @keyframes bgGold{0%{background-position:0% 50%;transform:translate(-2%,1%) scale(1)}100%{background-position:100% 50%;transform:translate(2%,-1%) scale(1.08)}}
 @keyframes bgStudio{0%{background-position:0% 0%;transform:translateX(-2%)}100%{background-position:100% 100%;transform:translateX(2%)}}
