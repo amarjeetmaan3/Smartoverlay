@@ -23,6 +23,19 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 .cv[data-theme="studio"]::before{opacity:1;background:radial-gradient(ellipse at 10% 20%,#38bdf888 0,transparent 36%),radial-gradient(ellipse at 90% 85%,#2563eb99 0,transparent 40%),linear-gradient(120deg,#041523,#0d3650,#071b2b);background-size:180% 180%;animation:bgStudio 14s ease-in-out infinite alternate}
 .cv[data-theme="cosmic"]::before{opacity:1;background:radial-gradient(ellipse at 20% 30%,#a855f799 0,transparent 38%),radial-gradient(ellipse at 80% 70%,#312e8199 0,transparent 42%),linear-gradient(130deg,#10051f,#32105a,#080d2c);background-size:180% 180%;animation:bgCosmic 18s ease-in-out infinite alternate}
 .cv[data-theme="minimal"]::before{opacity:1;inset:0;background:linear-gradient(115deg,#101820,#263746,#172b38,#101820);background-size:250% 250%;animation:bgMinimal 20s ease-in-out infinite alternate}
+.cv[data-theme="cricket"]::before{opacity:1;inset:-8%;background:
+radial-gradient(ellipse at 12% 14%,#fff8 0,transparent 5%),
+radial-gradient(ellipse at 88% 14%,#fff8 0,transparent 5%),
+radial-gradient(ellipse at 50% 5%,#fef08a55 0,transparent 24%),
+repeating-radial-gradient(circle at 50% 112%,#14532d 0 2%,#052e16 2.2% 4%,transparent 4.2% 7%),
+linear-gradient(180deg,#071a2d 0%,#123d36 46%,#14532d 72%,#052e16 100%);
+background-size:100% 100%;animation:cricketStadium 18s ease-in-out infinite alternate}
+.cv[data-theme="cricket"]::after{opacity:.9;content:"🏏";display:flex;align-items:flex-end;justify-content:flex-end;padding:2.5cqw 5cqw;box-sizing:border-box;font-size:clamp(34px,8cqw,110px);text-shadow:0 0 24px #facc15aa;animation:cricketBat 7s ease-in-out infinite alternate}
+.cv[data-theme="cricket"] .bx{border-color:#facc15!important;box-shadow:0 0 1.2cqw #16a34a99,0 .35cqw 1cqw #0009;backdrop-filter:blur(3px)}
+.cv[data-theme="cricket"] .bx:nth-child(odd){background:linear-gradient(135deg,#064e3bcc,#14532dcc)!important}
+@keyframes cricketStadium{0%{background-position:0% 0%;filter:saturate(.9) brightness(.85)}100%{background-position:100% 100%;filter:saturate(1.25) brightness(1.12)}}
+@keyframes cricketBat{0%{transform:translate(-2%,0) rotate(-8deg);opacity:.55}100%{transform:translate(1%,-3%) rotate(8deg);opacity:.9}}
+
 .cv[data-theme="neon"]::after,.cv[data-theme="cosmic"]::after{opacity:.24}
 @keyframes bgNeon{0%{background-position:0% 20%;transform:rotate(0deg) scale(1)}100%{background-position:100% 80%;transform:rotate(5deg) scale(1.08)}}
 @keyframes bgGold{0%{background-position:0% 50%;transform:translate(-2%,1%) scale(1)}100%{background-position:100% 50%;transform:translate(2%,-1%) scale(1.08)}}
