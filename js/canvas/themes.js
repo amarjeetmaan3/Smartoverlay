@@ -4,7 +4,8 @@ const presets={
  gold:{name:"Golden Quiz",bg:"#17100a",panel:"#30200d",accent:"#ffd166",glow:"#f97316"},
  studio:{name:"Broadcast Studio",bg:"#071b2b",panel:"#12344b",accent:"#38bdf8",glow:"#2563eb"},
  minimal:{name:"Clean Minimal",bg:"#101820",panel:"#263746",accent:"#f8fafc",glow:"#64748b"},
- cosmic:{name:"Cosmic Night",bg:"#160b2e",panel:"#2b1550",accent:"#d8b4fe",glow:"#a855f7"}
+ cosmic:{name:"Cosmic Night",bg:"#160b2e",panel:"#2b1550",accent:"#d8b4fe",glow:"#a855f7"},
+ cricket:{name:"🏏 Cricket Stadium",bg:"#041b12",panel:"#073b25",accent:"#facc15",glow:"#16a34a"}
 };
 const mk=o=>St.mk(o);
 function layout(id,ratio){
@@ -30,7 +31,7 @@ function layout(id,ratio){
 export function installThemes(){
  const panel=document.getElementById("sec1");if(!panel||document.getElementById("themeSec"))return;
  const sec=document.createElement("div");sec.className="sec";sec.id="themeSec";
- sec.innerHTML='<h3>🎨 Theme Presets</h3><div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option></select><button id="applyTheme">Apply Theme</button></div><small>थीम लगाने पर पूरा जुड़ा हुआ लेआउट और चलता हुआ बैकग्राउंड Controller व Live Overlay दोनों पर लागू होगा।</small><div id="themeSwatches" class="row"></div>';
+ sec.innerHTML='<h3>🎨 Theme Presets</h3><div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme">Apply Theme</button></div><small>थीम लगाने पर पूरा जुड़ा हुआ लेआउट और चलता हुआ बैकग्राउंड Controller व Live Overlay दोनों पर लागू होगा।</small><div id="themeSwatches" class="row"></div>';
  panel.parentNode.insertBefore(sec,panel.nextSibling);
  const sw=document.getElementById("themeSwatches");
  Object.entries(presets).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name;b.style.cssText="border-color:"+p.accent+";background:linear-gradient(120deg,"+p.bg+","+p.panel+")";b.onclick=()=>{document.getElementById("themePick").value=id;apply(id)};sw.appendChild(b)});
