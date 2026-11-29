@@ -1,20 +1,34 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartOverlay Overlay</title>
-<style>html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}#cv{position:fixed}</style></head>
-<body><div id="cv"></div>
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartOverlay Overlay</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}
+#theme-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#080b22}
+#theme-bg:before{content:"";position:absolute;inset:-35%;background-size:180% 180%;will-change:transform,background-position}
+#theme-bg[data-theme="neon"]:before{background-image:radial-gradient(ellipse at 18% 25%,#00e5ff99 0,transparent 34%),radial-gradient(ellipse at 80% 70%,#7c3aedbb 0,transparent 38%),linear-gradient(130deg,#05091f,#111044,#061b36,#080b22);animation:bgNeon 12s ease-in-out infinite alternate}
+#theme-bg[data-theme="gold"]:before{background-image:radial-gradient(ellipse at 15% 80%,#f9731699 0,transparent 35%),radial-gradient(ellipse at 85% 15%,#ffd16688 0,transparent 32%),linear-gradient(125deg,#160d08,#49300d,#1c1008);animation:bgGold 16s ease-in-out infinite alternate}
+#theme-bg[data-theme="studio"]:before{background-image:radial-gradient(ellipse at 10% 20%,#38bdf888 0,transparent 36%),radial-gradient(ellipse at 90% 85%,#2563eb99 0,transparent 40%),linear-gradient(120deg,#041523,#0d3650,#071b2b);animation:bgStudio 14s ease-in-out infinite alternate}
+#theme-bg[data-theme="cosmic"]:before{background-image:radial-gradient(ellipse at 20% 30%,#a855f799 0,transparent 38%),radial-gradient(ellipse at 80% 70%,#312e8199 0,transparent 42%),linear-gradient(130deg,#10051f,#32105a,#080d2c);animation:bgCosmic 18s ease-in-out infinite alternate}
+#theme-bg[data-theme="minimal"]:before{inset:0;background-image:linear-gradient(115deg,#101820,#263746,#172b38,#101820);background-size:250% 250%;animation:bgMinimal 20s ease-in-out infinite alternate}
+@keyframes bgNeon{0%{background-position:0% 20%;transform:rotate(0deg) scale(1)}100%{background-position:100% 80%;transform:rotate(5deg) scale(1.08)}}
+@keyframes bgGold{0%{background-position:0% 50%;transform:translate(-2%,1%) scale(1)}100%{background-position:100% 50%;transform:translate(2%,-1%) scale(1.08)}}
+@keyframes bgStudio{0%{background-position:0% 0%;transform:translateX(-2%)}100%{background-position:100% 100%;transform:translateX(2%)}}
+@keyframes bgCosmic{0%{background-position:0% 0%;transform:rotate(-3deg) scale(1)}100%{background-position:100% 100%;transform:rotate(3deg) scale(1.12)}}
+@keyframes bgMinimal{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+#cv{position:fixed;z-index:1;background:transparent}
+#cv .bx{box-sizing:border-box}
+</style></head>
+<body><div id="theme-bg" data-theme="classic"></div><div id="cv"></div>
 <script>(function(){var q=location.search,m=q.match(/bg=([0-9a-fA-F]{6})/),c=m?"#"+m[1]:(q.indexOf("preview")>-1?"#1b2430":"");if(c)document.documentElement.style.background=document.body.style.background=c})()</script>
 <script type="module">
 import{listenData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js";
-const cv=document.getElementById("cv"),RT={"16:9":16/9,"9:16":9/16};let v={},inf=null;
+const cv=document.getElementById("cv"),bg=document.getElementById("theme-bg"),RT={"16:9":16/9,"9:16":9/16};let v={},inf=null;
 if(location.search.includes("info")){inf=document.createElement("div");inf.style.cssText="position:fixed;left:4px;top:4px;z-index:9;color:#0f0;background:#000a;font:12px monospace;padding:2px 4px";document.body.appendChild(inf)}
-// ओवरले हमेशा ठीक 16:9 या 9:16 का फ्रेम बनाता है और उसे विंडो में फ़िट करता है
-// कुछ स्टूडियो ऐप हमेशा 1920x1080 की विंडो खोलकर उसे 9:16 फ्रेम में खींच देते हैं। तब फ्रेम को पूरी विंडो पर रखकर अक्षरों को उलटा खींचते हैं।
 let comp=false;
 function fit(){const L=v.layout||{},r=RT[L.ratio]||16/9,W=innerWidth,H=innerHeight;let w=W,h=W/r;if(h>H){h=H;w=H*r}
 comp=L.ratio=="9:16"&&W>H;if(comp){w=W;h=H;cv.dataset.cy=(9/16)*(H/W)}else delete cv.dataset.cy;
 Object.assign(cv.style,{width:w+"px",height:h+"px",left:(W-w)/2+"px",top:(H-h)/2+"px"});
 if(inf)inf.textContent="window "+W+"x"+H+" | frame "+Math.round(w)+"x"+Math.round(h)+" | "+(L.ratio||"16:9")+(comp?" | stretch-fix ON":"")}
-const draw=()=>{fit();renderCanvas(cv,v.layout||{ratio:"16:9",layouts:{}},v.data||{})};
+const draw=()=>{const L=v.layout||{ratio:"16:9",layouts:{}};fit();bg.dataset.theme=L.theme||"classic";renderCanvas(cv,L,v.data||{})};
 listenData("smartOverlay/canvas",x=>{v=x||{};draw()});
-addEventListener("resize",draw);fit();
-setInterval(()=>tick(cv,v.data||{}),250);
+addEventListener("resize",draw);fit();setInterval(()=>tick(cv,v.data||{}),250);
 </script></body></html>
