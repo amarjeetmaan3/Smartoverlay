@@ -28,10 +28,10 @@ const KF={};
 function mq(b,t){const h=b.dir=="l"||b.dir=="r",mv=+b.ms||10,tot=mv+(+b.mg||0),p=(mv/tot*100).toFixed(2),n="mq"+b.id,a=h?"translate("+b.w+"cqw,-50%)":"translate(0,"+b.h+"cqh)",z=h?"translate(-100%,-50%)":"translate(0,-100%)",[f,o]=(b.dir=="l"||b.dir=="u")?[a,z]:[z,a];KF[n]="@keyframes "+n+"{0%{transform:"+f+"}"+p+"%{transform:"+o+"}100%{transform:"+o+"}}";let s=document.getElementById("mqs");if(!s){s=document.createElement("style");s.id="mqs";document.head.appendChild(s)}s.textContent=Object.values(KF).join("");const m=document.createElement("div");m.className="mq "+(h?"h":"v");m.style.animation=n+" "+tot+"s linear "+(+b.md||0)+"s "+(+b.mn||"infinite")+" backwards";m.textContent=t;return m}
 
 // 🏏 क्रिकेट स्टेडियम बैकग्राउंड (फ्लडलाइट, भीड़, LED बोर्ड, मैदान, पिच, स्टंप)
-const flashes=[[140,350,0],[330,300,1.1],[520,268,.4],[700,250,1.8],[900,252,.8],[1080,262,2.2],[1270,290,.2],[1460,340,1.5],[240,410,2.6],[610,330,.6],[1010,330,2],[1380,410,1.2]].map(([x,y,dl])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#fff" style="animation-delay:'+dl+'s"/>').join("");
+const flashes=[[140,350,0],[330,300,1.1],[520,268,.4],[700,250,1.8],[900,252,.8],[1080,262,2.2],[1270,290,.2],[1460,340,1.5],[240,410,2.6],[610,330,.6],[1010,330,2],[1380,410,1.2]].map(([x,y,dl])=>'<i class="ck-fl" style="left:'+(x/16).toFixed(2)+'%;top:'+(y/9).toFixed(2)+'%;animation-delay:'+dl+'s"></i>').join("");
 const stars=[[90,60],[260,120],[420,40],[610,95],[980,70],[1150,30],[1330,110],[1510,55],[760,30]].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="2" fill="#e2e8f0" style="animation-delay:'+(i*.45)+'s"/>').join("");
 const led='🏏 LIVE CRICKET QUIZ  •  जवाब दीजिए  •  SIX या OUT?  •  ';
-const tower=(x,s)=>'<g transform="translate('+x+' 0) scale('+s+' 1)"><polygon points="-10,330 10,330 6,95 -6,95" fill="#1e293b"/><rect x="-62" y="40" width="124" height="62" rx="6" fill="#0f172a" stroke="#475569" stroke-width="3"/><g fill="#fffbe6">'+[0,1,2,3].map(c=>[0,1].map(r=>'<rect x="'+(-54+c*28)+'" y="'+(48+r*26)+'" width="22" height="20" rx="3"/>').join("")).join("")+'</g><circle class="ck-glow" cx="0" cy="72" r="210" fill="url(#ckGlow)"/></g>';
+const tower=(x,s)=>'<g transform="translate('+x+' 0) scale('+s+' 1)"><polygon points="-10,330 10,330 6,95 -6,95" fill="#1e293b"/><rect x="-62" y="40" width="124" height="62" rx="6" fill="#0f172a" stroke="#475569" stroke-width="3"/><g fill="#fffbe6">'+[0,1,2,3].map(c=>[0,1].map(r=>'<rect x="'+(-54+c*28)+'" y="'+(48+r*26)+'" width="22" height="20" rx="3"/>').join("")).join("")+'</g><circle cx="0" cy="72" r="210" fill="url(#ckGlow)"/></g>';
 const STADIUM='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
 '<defs><linearGradient id="ckSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020617"/><stop offset=".5" stop-color="#0b2545"/><stop offset="1" stop-color="#0f3d3a"/></linearGradient>'+
 '<radialGradient id="ckGlow"><stop offset="0" stop-color="#fffbe6" stop-opacity=".9"/><stop offset=".22" stop-color="#fde68a" stop-opacity=".45"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>'+
@@ -40,13 +40,13 @@ const STADIUM='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" 
 '<pattern id="ckMow" width="140" height="10" patternUnits="userSpaceOnUse"><rect width="70" height="10" fill="#15803d"/><rect x="70" width="70" height="10" fill="#166534"/></pattern>'+
 '<clipPath id="ckStandClip"><path d="M0 300 Q800 175 1600 300 L1600 466 Q800 360 0 466 Z"/></clipPath>'+
 '<radialGradient id="ckVig" cx=".5" cy=".55" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>'+
-'<rect width="1600" height="900" fill="url(#ckSky)"/><g class="ck-star">'+stars+'</g>'+
-'<g class="ck-beam"><polygon points="150,80 230,80 620,900 -200,900" fill="url(#ckBeam)"/><polygon points="1370,80 1450,80 1800,900 980,900" fill="url(#ckBeam)"/></g>'+
+'<rect width="1600" height="900" fill="url(#ckSky)"/><g>'+stars+'</g>'+
+'<g><polygon points="150,80 230,80 620,900 -200,900" fill="url(#ckBeam)"/><polygon points="1370,80 1450,80 1800,900 980,900" fill="url(#ckBeam)"/></g>'+
 '<path d="M0 300 Q800 175 1600 300 L1600 466 Q800 360 0 466 Z" fill="url(#ckCrowd)"/>'+
-'<g clip-path="url(#ckStandClip)"><ellipse class="ck-wave" cx="0" cy="380" rx="150" ry="120" fill="#fff" opacity=".16"/><g class="ck-flash">'+flashes+'</g></g>'+
+''+
 '<path d="M0 300 Q800 175 1600 300" stroke="#475569" stroke-width="12" fill="none"/>'+
 tower(190,1)+tower(1410,1)+
-'<rect x="0" y="462" width="1600" height="36" fill="#020617"/><g class="ck-led" fill="#facc15" font-family="Impact,system-ui,sans-serif" font-size="24" font-weight="900">'+[0,800,1600].map(x=>'<text x="'+x+'" y="488" textLength="790" lengthAdjust="spacingAndGlyphs">'+led+'</text>').join("")+'</g>'+
+'<rect x="0" y="462" width="1600" height="36" fill="#020617"/>'+
 '<ellipse cx="800" cy="930" rx="1150" ry="430" fill="url(#ckMow)"/>'+
 '<ellipse cx="800" cy="930" rx="1110" ry="405" fill="none" stroke="#f8fafc" stroke-opacity=".75" stroke-width="5"/>'+
 '<ellipse cx="800" cy="900" rx="560" ry="240" fill="none" stroke="#f8fafc" stroke-opacity=".35" stroke-width="3" stroke-dasharray="14 12"/>'+
@@ -54,6 +54,7 @@ tower(190,1)+tower(1410,1)+
 '<line x1="756" y1="612" x2="844" y2="612" stroke="#fff" stroke-width="3"/><line x1="712" y1="840" x2="888" y2="840" stroke="#fff" stroke-width="4"/>'+
 '<g fill="#fef3c7"><rect x="789" y="572" width="4" height="30"/><rect x="798" y="572" width="4" height="30"/><rect x="807" y="572" width="4" height="30"/><rect x="787" y="569" width="26" height="4" rx="2"/></g>'+
 '<rect width="1600" height="900" fill="url(#ckVig)"/></svg>';
+const STAGE='<div class="ck-stage" style="background-image:url(&quot;data:image/svg+xml,'+encodeURIComponent(STADIUM).replace(/'/g,'%27')+'&quot;)"><i class="ck-gl" style="left:11.875%"></i><i class="ck-gl" style="left:88.125%"></i><i class="ck-wv"></i>'+flashes+'<div class="ck-led"><span>'+led.repeat(4)+'</span><span>'+led.repeat(4)+'</span></div></div>';
 const BAT='<svg viewBox="0 0 60 300" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="0" width="12" height="95" rx="6" fill="#1f2937"/><g stroke="#ef4444" stroke-width="3">'+[10,22,34,46,58,70,82].map(y=>'<line x1="24" y1="'+y+'" x2="36" y2="'+(y+6)+'"/>').join("")+'</g><path d="M12 96 Q30 86 48 96 L52 280 Q30 300 8 280 Z" fill="#e8c27a" stroke="#a16207" stroke-width="3"/><path d="M30 104 L30 280" stroke="#c99a4a" stroke-width="4"/></svg>';
 const BALL='<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="#dc2626"/><circle cx="14" cy="13" r="6" fill="#fff" opacity=".28"/><path d="M8 7 Q20 20 8 33 M32 7 Q20 20 32 33" stroke="#fef2f2" stroke-width="1.8" fill="none" stroke-dasharray="2 2.4"/></svg>';
 
@@ -67,20 +68,19 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 .cv[data-theme="cosmic"]::before{opacity:1;background:radial-gradient(ellipse at 20% 30%,#a855f799 0,transparent 38%),radial-gradient(ellipse at 80% 70%,#312e8199 0,transparent 42%),linear-gradient(130deg,#10051f,#32105a,#080d2c);background-size:180% 180%;animation:bgCosmic 18s ease-in-out infinite alternate}
 .cv[data-theme="minimal"]::before{opacity:1;inset:0;background:linear-gradient(115deg,#101820,#263746,#172b38,#101820);background-size:250% 250%;animation:bgMinimal 20s ease-in-out infinite alternate}
 .cv[data-theme="cricket"]{background:#020617}
-.ckbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.ckbg>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ckbg .ck-glow{animation:ckFlick 3.2s ease-in-out infinite alternate}.ckbg .ck-beam{animation:ckBeam 5s ease-in-out infinite alternate}
-.ckbg .ck-star circle{animation:ckTw 2.4s ease-in-out infinite alternate}
-.ckbg .ck-wave{animation:ckWave 9s linear infinite}
-.ckbg .ck-flash circle{opacity:0;animation:ckFlash 3s ease-out infinite}
-.ckbg .ck-led{animation:ckLed 14s linear infinite}
-.ck-bat{position:absolute;right:5cqw;bottom:-2cqh;height:34cqh;aspect-ratio:1/5;transform-origin:50% 8%;animation:ckSwing 7s ease-in-out infinite;filter:drop-shadow(0 .5cqw .8cqw #000a)}.ck-bat svg,.ck-ball svg{width:100%;height:100%;display:block}
-.ck-ball{position:absolute;left:0;top:0;width:3.2cqw;aspect-ratio:1;opacity:0;animation:ckBall 7s linear infinite;filter:drop-shadow(0 0 .8cqw #fca5a5)}
+.ckbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.ck-stage{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);aspect-ratio:16/9;transform:translate(-50%,-50%);background-size:100% 100%;container-type:size}
+.ck-gl{position:absolute;top:8%;width:30%;aspect-ratio:1;margin:-15% 0 0 -15%;border-radius:50%;background:radial-gradient(circle,#fffbe6aa 0,#fde68a44 25%,transparent 65%);will-change:opacity;animation:ckFlick 3.2s ease-in-out infinite alternate}
+.ck-wv{position:absolute;left:0;top:30%;width:18%;height:20%;border-radius:50%;background:radial-gradient(ellipse,#ffffff30 0,transparent 70%);will-change:transform;animation:ckWave 9s linear infinite}
+.ck-fl{position:absolute;width:.6%;aspect-ratio:1;margin:-.3% 0 0 -.3%;border-radius:50%;background:#fff;box-shadow:0 0 .8cqw #fff;opacity:0;will-change:opacity;animation:ckFlash 3s ease-out infinite}
+.ck-led{position:absolute;left:0;top:51.33%;width:100%;height:4%;overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+.ck-led span{flex:none;color:#facc15;font:900 2.7cqh/1 Impact,system-ui,sans-serif;padding-right:1em;will-change:transform;animation:ckLed 22s linear infinite}
+.ck-bat{position:absolute;right:5cqw;bottom:-2cqh;height:34cqh;aspect-ratio:1/5;transform-origin:50% 8%;will-change:transform;animation:ckSwing 7s ease-in-out infinite}.ck-bat svg,.ck-ball svg{width:100%;height:100%;display:block}
+.ck-ball{position:absolute;left:0;top:0;width:3.2cqw;aspect-ratio:1;opacity:0;will-change:transform,opacity;animation:ckBall 7s linear infinite}
 @keyframes ckFlick{0%{opacity:.75}40%{opacity:1}55%{opacity:.85}100%{opacity:1}}
-@keyframes ckBeam{from{opacity:.55}to{opacity:1}}
-@keyframes ckTw{from{opacity:.2}to{opacity:1}}
-@keyframes ckWave{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
+@keyframes ckWave{from{transform:translateX(-120%)}to{transform:translateX(560%)}}
 @keyframes ckFlash{0%,82%{opacity:0}85%{opacity:1}100%{opacity:0}}
-@keyframes ckLed{from{transform:translateX(0)}to{transform:translateX(-800px)}}
+@keyframes ckLed{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @keyframes ckSwing{0%,6%{transform:rotate(38deg)}11%{transform:rotate(-62deg)}17%{transform:rotate(-48deg)}32%,100%{transform:rotate(38deg)}}
 @keyframes ckBall{0%{transform:translate(50cqw,40cqh) scale(.25) rotate(0);opacity:0}2%{opacity:1}9%{transform:translate(86cqw,74cqh) scale(1.1) rotate(200deg);opacity:1}24%{transform:translate(62cqw,26cqh) scale(.9) rotate(620deg)}40%{transform:translate(36cqw,8cqh) scale(.6) rotate(1000deg);opacity:1}52%{transform:translate(16cqw,6cqh) scale(.38) rotate(1300deg);opacity:.8}60%,100%{transform:translate(4cqw,12cqh) scale(.25) rotate(1500deg);opacity:0}}
 .cv[data-theme="cricket"] .bx{border-color:#facc15!important;box-shadow:0 0 1cqw #16a34a88;text-shadow:0 .15cqw .5cqw #000,0 0 1cqw #000a;animation:ckIn .55s cubic-bezier(.2,.9,.3,1.2) both}.cv[data-theme="cricket"] .bx:not(.cam){background:linear-gradient(135deg,#022c2273,#064e3b40)!important}
@@ -130,9 +130,9 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 @keyframes opPick{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 @keyframes opOk{0%{transform:scale(.9)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes opBad{0%,100%{transform:translateX(0)}20%{transform:translateX(-.4em)}40%{transform:translateX(.4em)}60%{transform:translateX(-.25em)}80%{transform:translateX(.25em)}}
-.bx[data-b=timer]::after{content:"";position:absolute;left:0;bottom:0;height:7%;width:calc(var(--tp,0)*100%);background:currentColor;opacity:.75;transition:width .25s linear}
-.cv .bx.low{color:#fecaca!important;animation:tLow .5s ease-in-out infinite alternate!important}
-@keyframes tLow{from{transform:scale(1);box-shadow:0 0 0 #ef4444}to{transform:scale(1.04);box-shadow:0 0 2cqw #ef4444}}`;document.head.appendChild(s)}
+.bx[data-b=timer]::after{content:"";position:absolute;left:0;bottom:0;height:7%;width:100%;background:currentColor;opacity:.75;transform-origin:0 50%;transform:scaleX(var(--tp,0));transition:transform .25s linear}
+.cv .bx.low{color:#fecaca!important;box-shadow:0 0 2cqw #ef4444!important;animation:tLow .5s ease-in-out infinite alternate!important}
+@keyframes tLow{from{transform:scale(1)}to{transform:scale(1.04)}}`;document.head.appendChild(s)}
 
 // सवाल + 4 ऑप्शन अलग-अलग पट्टियों में (ताकि चुना/सही/गलत रंग दिख सके)
 function quizEl(q,wide){const w=document.createElement("div");w.className="qz";const h=document.createElement("div");h.className="qq";h.textContent=q.question||"";w.appendChild(h);
@@ -152,7 +152,7 @@ function hole(bs,i,b){if(b.bind=="camera")return"none";const hs=[],p=(v,o,s)=>((
 // क्रिकेट थीम की परतें: पीछे स्टेडियम (ckbg), सबसे ऊपर SIX/OUT धमाका (ckfx)। दोनों हमेशा बॉक्सों के बाद रहती हैं।
 function cricketLayers(root,on){let bg=root._ckbg,fx=root._ckfx;
 if(!on){if(bg){bg.remove();fx.remove();root._ckbg=root._ckfx=null}return null}
-if(!bg){bg=document.createElement("div");bg.className="ckbg";bg.innerHTML=STADIUM+'<div class="ck-bat">'+BAT+'</div><div class="ck-ball">'+BALL+'</div>';fx=document.createElement("div");fx.className="ckfx";root._ckbg=bg;root._ckfx=fx}
+if(!bg){bg=document.createElement("div");bg.className="ckbg";bg.innerHTML=STAGE+'<div class="ck-bat">'+BAT+'</div><div class="ck-ball">'+BALL+'</div>';fx=document.createElement("div");fx.className="ckfx";root._ckbg=bg;root._ckfx=fx}
 if(root.lastElementChild!==fx||fx.previousElementSibling!==bg){root.appendChild(bg);root.appendChild(fx)}return fx}
 function cricketBurst(root,fx,d){const q=d.q,s=d.show||{},qk=q?q.n+"~"+q.question:"",key=qk+"|"+(s.answer?1:0),prev=root._ckKey;root._ckKey=key;
 if(!fx||prev===undefined||prev===key||!q||!s.answer||prev.split("|")[0]!==qk)return;
