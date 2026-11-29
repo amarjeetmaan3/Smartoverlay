@@ -13,6 +13,8 @@ $("qinfo").textContent=bank.length?"सवाल: "+(qi+1)+" / "+bank.length:"�
 const go=i=>{if(!bank.length)return;qi=(i+bank.length)%bank.length;D.q=bank[qi];D.show={question:1,answer:0,explanation:0};
 if($("autoTimer").checked){D.timer={running:true,endsAt:Date.now()+(+$("secs").value||30)*1000,left:0}}sync()};
 const load=t=>{bank=parse(t);localStorage.sq=JSON.stringify(bank);qi=0;bank.length?go(0):sync()};
+const addOne=()=>{const question=$("newQ").value.trim();if(!question)return alert("सवाल लिखिए");const options=[$("newA").value,$("newB").value,$("newC").value,$("newD").value].map(x=>x.trim());if(options.some(x=>!x))return alert("चारों विकल्प भरें");const key=$("newCorrect").value,answer=key+". "+options["ABCD".indexOf(key)];bank.push({n:bank.length+1,question,options,answer,explanation:$("newExplain").value.trim()});localStorage.sq=JSON.stringify(bank);$("newQ").value="";["newA","newB","newC","newD","newExplain"].forEach(id=>$(id).value="");go(bank.length-1);};
+$("addQuestion").onclick=addOne;
 $("importBtn").onclick=()=>load($("csv").value);
 const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("Excel लाइब्रेरी लोड नहीं हुई"));document.head.appendChild(s)});
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(/\.xlsx?$/i.test(f.name)){await XL();const w=XLSX.read(await f.arrayBuffer());load(XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]],{FS:"\t"}))}else load(await f.text())}catch(x){alert("फ़ाइल एरर: "+x.message)}e.target.value=""};
