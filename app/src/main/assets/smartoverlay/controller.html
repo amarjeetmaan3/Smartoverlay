@@ -9,7 +9,7 @@ button{font-weight:600;min-height:38px}input[type=number]{width:70px}input[type=
 </style></head><body>
 <div class="row"><b>SmartOverlay Controller</b><select id="ratio"><option>16:9</option><option>9:16</option></select><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div>
 <div class="wrap"><div id="cv"></div></div>
-<div class="sec"><div class="row"><select id="addBind"><option value="text">Text</option><option value="question">Question</option><option value="answer">Answer</option><option value="explanation">Explanation</option><option value="qno">Q Number</option><option value="timer">Timer</option><option value="stats">Stats/Score</option><option value="camera">Camera (खाली)</option><option value="image">Image (URL)</option><option value="pdf">PDF</option></select><button id="addBtn">+ Box जोड़ें</button></div>
+<div class="sec" id="sec1"><div class="row"><select id="addBind"><option value="text">Text</option><option value="question">Question</option><option value="answer">Answer</option><option value="explanation">Explanation</option><option value="qno">Q Number</option><option value="timer">Timer</option><option value="stats">Stats/Score</option><option value="camera">Camera (खाली)</option><option value="image">Image (URL)</option><option value="pdf">PDF</option></select><button id="addBtn">+ Box जोड़ें</button></div>
 <div class="row"><button id="dup">Copy</button><button id="tpl">नाम-पट्टी</button><button id="split">Split</button><button id="merge">Merge</button> <label><input type="checkbox" id="snap"> Snap</label> Grid <input type="number" id="gs" value="5">%<button id="del">Delete</button><button id="front">Front</button><button id="back">Back</button></div>
 <div id="insp"><div class="row">Type <select id="fBind"><option>text</option><option>question</option><option>answer</option><option>explanation</option><option>qno</option><option>timer</option><option>stats</option><option>camera</option><option>image</option><option>pdf</option></select> Scroll <select id="fDir"><option value="">None</option><option value="l">Right→Left</option><option value="r">Left→Right</option><option value="u">Bottom→Top</option><option value="d">Top→Bottom</option></select></div>
 <textarea id="fText" rows="2" placeholder="बॉक्स में टेक्स्ट यहाँ लिखिए"></textarea>
@@ -31,9 +31,9 @@ button{font-weight:600;min-height:38px}input[type=number]{width:70px}input[type=
 <div class="row">सही + <input type="number" id="cm" step="0.25"> गलत − <input type="number" id="wm" step="0.25"></div></div>
 <div class="sec">ओवरले लिंक (OBS में): <b id="lnk"></b></div>
 <script type="module">
-import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js";import{startEditor}from"./js/canvas/editor.js";import{startQuestions}from"./js/canvas/questions.js";
+import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js";import{startEditor}from"./js/canvas/editor.js";import{startQuestions}from"./js/canvas/questions.js";import{installThemes}from"./js/canvas/themes.js";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
-const draw=startEditor();startQuestions(draw);
+installThemes();const draw=startEditor();startQuestions(draw);
 setInterval(()=>tick(document.getElementById("cv"),St.S.D),250);
 </script></body></html>
