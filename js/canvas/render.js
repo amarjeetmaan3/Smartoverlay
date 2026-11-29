@@ -20,6 +20,16 @@ let s=document.getElementById("mqs");if(!s){s=document.createElement("style");s.
 const m=document.createElement("div");m.className="mq "+(h?"h":"v");m.style.animation=n+" "+tot+"s linear "+(+b.md||0)+"s "+(+b.mn||"infinite")+" backwards";m.textContent=t;return m}
 function css(){if(document.getElementById("cvcss"))return;const s=document.createElement("style");s.id="cvcss";s.textContent=`
 .cv{position:relative;width:100%;height:100%;container-type:size;overflow:hidden}
+.cv[data-theme="neon"] .bx{border-radius:1.4cqw;box-shadow:0 0 1.2cqw #00e5ff99, inset 0 0 1cqw #7c3aed55;animation:themeNeon 3s ease-in-out infinite alternate}
+.cv[data-theme="gold"] .bx{border-radius:1cqw;box-shadow:0 .5cqw 1.5cqw #f9731666;animation:themeGold .7s ease-out both}
+.cv[data-theme="studio"] .bx{border-radius:.7cqw;box-shadow:0 .4cqw 1.2cqw #0009;animation:themeStudio .65s cubic-bezier(.2,.8,.2,1) both}
+.cv[data-theme="cosmic"] .bx{border-radius:1.5cqw;box-shadow:0 0 1.5cqw #a855f799;animation:themeCosmic 1s ease-out both}
+.cv[data-theme="minimal"] .bx{border-radius:.5cqw;box-shadow:none;animation:themeMinimal .4s ease-out both}
+@keyframes themeNeon{from{filter:brightness(.92)}to{filter:brightness(1.18)}}
+@keyframes themeGold{from{opacity:0;transform:translateY(2cqw) scale(.97)}to{opacity:1}}
+@keyframes themeStudio{from{opacity:0;transform:translateX(-2cqw)}to{opacity:1}}
+@keyframes themeCosmic{from{opacity:0;filter:blur(8px);transform:scale(.96)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes themeMinimal{from{opacity:0}to{opacity:1}}
 .bx{position:absolute;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;font-family:system-ui,sans-serif;font-weight:700;line-height:1.2;padding:.5cqw}
 .cv:not(.ed) .bx{transition:left .08s linear,top .08s linear,width .08s linear,height .08s linear}
 .bx img,.bx canvas{transition:transform .12s linear}
@@ -44,7 +54,7 @@ for(let j=0;j<bs.length;j++){const c=bs[j];if(j==i||c.bind!="camera")continue;co
 hs.push(p(x1,b.x,b.w)+" "+p(y1,b.y,b.h)+","+p(x2,b.x,b.w)+" "+p(y1,b.y,b.h)+","+p(x2,b.x,b.w)+" "+p(y2,b.y,b.h)+","+p(x1,b.x,b.w)+" "+p(y2,b.y,b.h)+","+p(x1,b.x,b.w)+" "+p(y1,b.y,b.h)+",0 0")}
 return hs.length?"polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,"+hs.join(",")+")":"none"}
 // सिर्फ़ बदले हुए बॉक्स दोबारा बनते हैं, बाकी जस के तस रहते हैं (इसी से चिकनापन आता है)
-export function renderCanvas(root,L,d,ed,sel){css();root.className="cv"+(ed?" ed":"");const M=root._m||(root._m=new Map()),cy=ed?0:+root.dataset.cy||0,seen=new Set();
+export function renderCanvas(root,L,d,ed,sel){css();root.className="cv"+(ed?" ed":"");root.dataset.theme=L.theme||"classic";const M=root._m||(root._m=new Map()),cy=ed?0:+root.dataset.cy||0,seen=new Set();
 const bs=Object.values((L.layouts||{})[L.ratio]||{}).filter(b=>ed||!b.hide);
 bs.forEach((b,i)=>{const t=txt(b,d),sg=JSON.stringify({...b,x:0,y:0,w:0,h:0,zoom:0,px:0,py:0,rot:0})+"|"+t+"|"+(b.id===sel)+"|"+cy;let r=M.get(b.id);
 if(!r||r.sg!==sg){const e=make(b,t,ed,sel,cy);if(r)r.e.replaceWith(e);r={e,sg};M.set(b.id,r)}
