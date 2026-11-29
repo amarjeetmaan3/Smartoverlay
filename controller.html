@@ -44,7 +44,7 @@ button{font-weight:600;min-height:38px}input[type=number]{width:70px}input[type=
 import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js";import{startEditor}from"./js/canvas/editor.js";import{startQuestions}from"./js/canvas/questions.js";import{installThemes}from"./js/canvas/themes.js";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
-const draw=startEditor();startQuestions(draw);installThemes();
+const draw=startEditor();startQuestions(draw);installThemes();window.smartOverlayDraw=draw;
 const $=i=>document.getElementById(i),stage=$("stage"),wrap=document.querySelector(".wrap"),grip=$("grip");
 function fitCanvas(){const f=Math.min(.8,Math.max(.2,+localStorage.costh||.45));stage.style.height=Math.round(innerHeight*f)+"px";const r=$("ratio").value=="9:16"?9/16:16/9,w=Math.max(40,Math.min(stage.clientWidth-8,(stage.clientHeight-8)*r));wrap.style.width=w+"px";wrap.style.height=w/r+"px"}
 let gy=0;grip.addEventListener("pointerdown",e=>{gy=1;grip.setPointerCapture(e.pointerId)});
