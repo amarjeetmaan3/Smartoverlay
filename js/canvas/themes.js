@@ -26,7 +26,7 @@ function layout(id,ratio){
   {bind:"timer",x:0,y:75,w:20,h:25,fs:4},
   {bind:"stats",x:20,y:75,w:40,h:25,fs:1.7}
  ];
- return base.map((b,i)=>mk({...b,bg:p.panel,color:"#fff",bgOpacity: id==="minimal"?84:68,rad:0,bw:id==="minimal"?1:2,bc:p.accent,sh:id==="minimal"?0:16,g2:p.glow,fw:800}));
+ return base.map((b,i)=>mk({...b,bg:p.panel,color:"#fff",bgOpacity: id==="minimal"?84:id==="cricket"?55:68,rad:0,bw:id==="minimal"?1:2,bc:p.accent,sh:id==="minimal"?0:16,g2:p.glow,fw:800}));
 }
 export function installThemes(){
  const panel=document.getElementById("sec1");if(!panel)return;

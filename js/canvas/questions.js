@@ -1,4 +1,4 @@
-import*as St from"./store.js";
+import*as St from"./store.js";import{correctIndex}from"./render.js?v=live1";
 const $=i=>document.getElementById(i)||document.createElement("i");let bank=JSON.parse(localStorage.sq||"[]"),qi=0;
 export function parse(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",",rows=[];let r=[],c="",q=false;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
@@ -7,11 +7,40 @@ if(c||r.length){r.push(c);rows.push(r)}
 return rows.filter(r=>r.some(x=>x.trim())).filter((r,i)=>!(i==0&&/question/i.test(r[1]||""))).map((r,i)=>{
 const o=[r[2],r[3],r[4],r[5]].filter(x=>x&&x.trim()),a=(r[6]||"").trim(),L="ABCD".indexOf(a.toUpperCase());
 return{n:i+1,question:r[1]||"",options:o,answer:L>=0&&a.length==1&&o[L]?a.toUpperCase()+". "+o[L]:a,explanation:r[7]||""}})}
-export function startQuestions(redraw){const D=St.S.D;
+
+const f2=n=>String(n).padStart(2,"0"),fmt=s=>f2(Math.floor(s/60))+":"+f2(s%60);
+// Auto/Manual सेटिंग फ़ोन में याद रहती हैं
+const CFG=["secs","autoTimer","autoAns","autoExp","expDelay","autoNext","nextDelay"];
+
+export function startQuestions(redraw){const D=St.S.D;if(D.sel==null)D.sel=-1;
+let cfg={};try{cfg=JSON.parse(localStorage.sqCfg||"{}")}catch(e){}
+CFG.forEach(id=>{if(cfg[id]!=null)$(id).value=cfg[id];$(id).addEventListener("change",()=>{cfg[id]=$(id).value;localStorage.sqCfg=JSON.stringify(cfg)})});
+const auto=id=>$(id).value==="auto",num=(id,def)=>{const v=$(id).value;return v===""||isNaN(+v)?def:Math.max(0,+v)},secs=()=>Math.max(1,num("secs",30));
+let pend=null;const stopPend=()=>{clearTimeout(pend);pend=null},later=(s,fn)=>{stopPend();pend=setTimeout(()=>{pend=null;fn()},s*1000)};
+const hasExp=()=>!!(D.q&&String(D.q.explanation||"").trim());
+const left=()=>{const t=D.timer||{};return t.running?Math.max(0,Math.ceil((t.endsAt-Date.now())/1000)):(t.left||0)};
+const OP=["opA","opB","opC","opD"];
+const paint=()=>{const q=D.q,os=q&&q.options||[],rev=!!D.show.answer,ci=correctIndex(q);
+OP.forEach((id,i)=>{const b=$(id);if(!os[i]){b.style.display="none";return}b.style.display="";b.textContent="ABCD"[i]+". "+os[i];
+let bg="#1c2430",bc="#2b3644",col="#f4f7fb";if(rev&&i===ci){bg="#16a34a";bc="#86efac"}else if(rev&&i===D.sel){bg="#dc2626";bc="#fca5a5"}else if(!rev&&i===D.sel){bg="#f59e0b";bc="#fde68a";col="#1c1917"}else if(rev){col="#8a99ad"}
+Object.assign(b.style,{background:bg,borderColor:bc,color:col})});
+$("liveQ").textContent=q?"Q "+q.n+" / "+bank.length:"कोई सवाल नहीं";
+$("revealBtn").textContent=rev?"🙈 Answer छुपाएँ":"✅ Answer दिखाएँ";
+const e=$("expBtn");e.disabled=!hasExp();e.style.opacity=hasExp()?1:.45;e.textContent=D.show.explanation?"🙈 Explanation छुपाएँ":"📖 Explanation दिखाएँ"};
 const sync=()=>{["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
-$("qinfo").textContent=bank.length?"सवाल: "+(qi+1)+" / "+bank.length:"कोई सवाल नहीं";D.total=bank.length;St.pubD();redraw()};
-const go=i=>{if(!bank.length)return;qi=(i+bank.length)%bank.length;D.q=bank[qi];D.show={question:1,answer:0,explanation:0};
-if($("autoTimer").checked){D.timer={running:true,endsAt:Date.now()+(+$("secs").value||30)*1000,left:0}}sync()};
+$("qinfo").textContent=bank.length?"सवाल: "+(qi+1)+" / "+bank.length:"कोई सवाल नहीं";D.total=bank.length;paint();St.pubD();redraw()};
+const startTimer=n=>{D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:n}};
+const stopTimer=()=>{const t=D.timer||{};if(t.running){D.timer={running:false,left:left(),total:t.total||secs()}}};
+// अगला सवाल Auto हो तो (आखिरी सवाल पर रुक जाता है)
+const queueNext=()=>{if(auto("autoNext")&&qi<bank.length-1)later(num("nextDelay",5),()=>go(qi+1))};
+const go=i=>{if(!bank.length)return;stopPend();qi=(i+bank.length)%bank.length;D.q=bank[qi];D.sel=-1;D.show={question:1,answer:0,explanation:0};
+if(auto("autoTimer"))startTimer(secs());else D.timer={running:false,left:secs(),total:secs()};sync()};
+const reveal=()=>{if(!D.q)return;stopPend();stopTimer();D.show.answer=1;sync();
+if(hasExp()&&!D.show.explanation){if(auto("autoExp"))later(num("expDelay",2),showExp)}else queueNext()};
+const hideAns=()=>{stopPend();D.show.answer=0;sync()};
+const showExp=()=>{if(!D.q)return;stopPend();D.show.explanation=1;sync();if(D.show.answer)queueNext()};
+const hideExp=()=>{stopPend();D.show.explanation=0;sync()};
+const pick=i=>{if(!D.q||D.show.answer)return;D.sel=D.sel===i?-1:i;sync()};
 const load=t=>{bank=parse(t);localStorage.sq=JSON.stringify(bank);qi=0;bank.length?go(0):sync()};
 const addOne=()=>{const question=$("newQ").value.trim();if(!question)return alert("सवाल लिखिए");const options=[$("newA").value,$("newB").value,$("newC").value,$("newD").value].map(x=>x.trim());if(options.some(x=>!x))return alert("चारों विकल्प भरें");const key=$("newCorrect").value,answer=key+". "+options["ABCD".indexOf(key)];bank.push({n:bank.length+1,question,options,answer,explanation:$("newExplain").value.trim()});localStorage.sq=JSON.stringify(bank);$("newQ").value="";["newA","newB","newC","newD","newExplain"].forEach(id=>$(id).value="");go(bank.length-1);};
 $("addQuestion").onclick=addOne;
@@ -20,14 +49,19 @@ const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=documen
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(/\.xlsx?$/i.test(f.name)){await XL();const w=XLSX.read(await f.arrayBuffer());load(XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]],{FS:"\t"}))}else load(await f.text())}catch(x){alert("फ़ाइल एरर: "+x.message)}e.target.value=""};
 $("prev").onclick=()=>go(qi-1);$("next").onclick=()=>go(qi+1);$("rand").onclick=()=>go(Math.floor(Math.random()*bank.length));
 $("goBtn").onclick=()=>go((+$("goto").value||1)-1);
-[["chkQ","question"],["chkA","answer"],["chkE","explanation"]].forEach(([i,k])=>$(i).onchange=()=>{D.show[k]=$(i).checked?1:0;sync()});
-const T=D.timer;
-$("tStart").onclick=()=>{const t=D.timer;t.endsAt=Date.now()+(t.left>0&&!t.running?t.left:+$("secs").value||30)*1000;t.running=true;sync()};
-$("tPause").onclick=()=>{const t=D.timer;if(t.running){t.left=Math.max(0,Math.ceil((t.endsAt-Date.now())/1000));t.running=false;sync()}};
-$("tReset").onclick=()=>{D.timer={running:false,left:+$("secs").value||30};sync()};
+OP.forEach((id,i)=>$(id).onclick=()=>pick(i));
+$("revealBtn").onclick=()=>D.show.answer?hideAns():reveal();
+$("expBtn").onclick=()=>D.show.explanation?hideExp():showExp();
+$("chkQ").onchange=()=>{D.show.question=$("chkQ").checked?1:0;sync()};
+$("chkA").onchange=()=>$("chkA").checked?reveal():hideAns();
+$("chkE").onchange=()=>$("chkE").checked?showExp():hideExp();
+$("tStart").onclick=()=>{const t=D.timer||{};if(t.running)return;const n=t.left>0?t.left:secs();D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:t.left>0&&t.total?t.total:n};sync()};
+$("tPause").onclick=()=>{if((D.timer||{}).running){stopTimer();sync()}};
+$("tReset").onclick=()=>{D.timer={running:false,left:secs(),total:secs()};sync()};
 const S=D.score,mark=k=>{S[k]++;sync()};
 $("sc").onclick=()=>mark("c");$("sw").onclick=()=>mark("w");$("ss").onclick=()=>mark("s");
 $("cm").onchange=()=>{S.cm=+$("cm").value;sync()};$("wm").onchange=()=>{S.wm=+$("wm").value;sync()};
 $("scReset").onclick=()=>{S.c=S.w=S.s=0;sync()};$("cm").value=S.cm;$("wm").value=S.wm;
-setInterval(()=>{const t=D.timer;if(t&&t.running&&Date.now()>=t.endsAt){t.running=false;t.left=0;if($("autoAns").checked)D.show.answer=1;sync();if($("autoNext").checked)setTimeout(()=>go(qi+1),3000)}},250);
+setInterval(()=>{const t=D.timer;$("liveT").textContent=fmt(left());$("liveT").style.color=t&&t.running&&left()<=5?"#f87171":"";
+if(t&&t.running&&Date.now()>=t.endsAt){t.running=false;t.left=0;if(auto("autoAns"))reveal();else sync()}},250);
 D.q=bank[qi]||D.q;sync()}
