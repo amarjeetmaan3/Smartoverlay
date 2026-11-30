@@ -56,7 +56,12 @@ tower(190,1)+tower(1410,1)+
 '<line x1="756" y1="612" x2="844" y2="612" stroke="#fff" stroke-width="3"/><line x1="712" y1="840" x2="888" y2="840" stroke="#fff" stroke-width="4"/>'+
 '<g fill="#fef3c7"><rect x="789" y="572" width="4" height="30"/><rect x="798" y="572" width="4" height="30"/><rect x="807" y="572" width="4" height="30"/><rect x="787" y="569" width="26" height="4" rx="2"/></g>'+
 '<rect width="1600" height="900" fill="url(#ckVig)"/></svg>';
-const STAGE='<div class="ck-stage" style="background-image:url(&quot;data:image/svg+xml,'+encodeURIComponent(STADIUM).replace(/'/g,'%27')+'&quot;)"><i class="ck-gl" style="left:11.875%"></i><i class="ck-gl" style="left:88.125%"></i><i class="ck-wv"></i>'+flashes+'<div class="ck-led"><div class="ck-ledr"><span>'+led.repeat(4)+'</span><span>'+led.repeat(4)+'</span></div></div></div>';
+const STAGE='<div class="ck-stage" style="background-image:url(&quot;data:image/svg+xml,'+encodeURIComponent(STADIUM).replace(/'/g,'%27')+'&quot;)"><i class="ck-gl" style="left:11.875%"></i><i class="ck-gl" style="left:88.125%"></i><i class="ck-wv"></i>'+flashes+'<div class="ck-led"><div class="ck-ledr"><span>'+led.repeat(4)+'</span><span>'+led.repeat(4)+'</span><div class="ck-athletes" aria-hidden="true">
+<svg class="ck-player ck-bowler" viewBox="0 0 180 260"><ellipse cx="92" cy="247" rx="44" ry="7" fill="#020617" opacity=".5"/><g class="ck-run"><circle cx="91" cy="35" r="17" fill="#d9a078" stroke="#f8fafc" stroke-width="3"/><path d="M75 28q16-24 34 0l-4-13H81z" fill="#f8fafc"/><path d="M70 56q22-12 44 0l13 79-58 0z" fill="#facc15" stroke="#fff" stroke-width="4"/><path d="M72 67L39 103 25 91M112 68l30 28 12-17" fill="none" stroke="#d9a078" stroke-width="13" stroke-linecap="round"/><path class="ck-arm" d="M142 96l19-48" fill="none" stroke="#d9a078" stroke-width="13" stroke-linecap="round"/><path d="M77 132l-14 58-20 37M112 132l24 53-5 40" fill="none" stroke="#f8fafc" stroke-width="16" stroke-linecap="round"/><path d="M43 229h-17M131 225h18" stroke="#111827" stroke-width="12" stroke-linecap="round"/></g></svg>
+<svg class="ck-player ck-batter" viewBox="0 0 180 260"><ellipse cx="90" cy="247" rx="45" ry="7" fill="#020617" opacity=".5"/><g class="ck-batbody"><circle cx="92" cy="35" r="17" fill="#d9a078" stroke="#f8fafc" stroke-width="3"/><path d="M75 29q17-24 35 0l-4-13H81z" fill="#f8fafc"/><path d="M70 56q22-12 44 0l13 79-58 0z" fill="#2563eb" stroke="#bfdbfe" stroke-width="4"/><path d="M72 68L43 96 32 80M112 68l26 25 18-35" fill="none" stroke="#d9a078" stroke-width="13" stroke-linecap="round"/><path d="M78 132l-20 53-8 48M112 132l16 54 21 40" fill="none" stroke="#f8fafc" stroke-width="16" stroke-linecap="round"/><path d="M49 231H31M148 228h18" stroke="#111827" stroke-width="12" stroke-linecap="round"/><g class="ck-batstick" transform="translate(144 45) rotate(25)"><path d="M0 0l-5 104q0 12 10 12t10-12L10 0z" fill="#e8c27a" stroke="#7c4a16" stroke-width="3"/><path d="M0 0h10" stroke="#111827" stroke-width="8"/></g></g></svg>
+<svg class="ck-player ck-fielder ck-field1" viewBox="0 0 100 150"><circle cx="50" cy="20" r="10" fill="#d9a078"/><path d="M36 34h28l9 48H27z" fill="#f8fafc" stroke="#2563eb" stroke-width="3"/><path d="M34 42L13 62 8 52M66 42l20 20 6-12M37 80l-9 45M63 80l10 45" fill="none" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/></svg>
+<svg class="ck-player ck-fielder ck-field2" viewBox="0 0 100 150"><circle cx="50" cy="20" r="10" fill="#d9a078"/><path d="M36 34h28l9 48H27z" fill="#facc15" stroke="#fff" stroke-width="3"/><path d="M34 42L13 62 8 52M66 42l20 20 6-12M37 80l-9 45M63 80l10 45" fill="none" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/></svg>
+</div><div class="ck-balltrail"></div><div class="ck-scorebug"><span>LIVE</span><b>CRICKET NIGHT</b><i>●</i></div></div></div></div>';
 const BAT='<svg viewBox="0 0 60 300" xmlns="http://www.w3.org/2000/svg"><rect x="24" y="0" width="12" height="95" rx="6" fill="#1f2937"/><g stroke="#ef4444" stroke-width="3">'+[10,22,34,46,58,70,82].map(y=>'<line x1="24" y1="'+y+'" x2="36" y2="'+(y+6)+'"/>').join("")+'</g><path d="M12 96 Q30 86 48 96 L52 280 Q30 300 8 280 Z" fill="#e8c27a" stroke="#a16207" stroke-width="3"/><path d="M30 104 L30 280" stroke="#c99a4a" stroke-width="4"/></svg>';
 const BALL='<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="#dc2626"/><circle cx="14" cy="13" r="6" fill="#fff" opacity=".28"/><path d="M8 7 Q20 20 8 33 M32 7 Q20 20 32 33" stroke="#fef2f2" stroke-width="1.8" fill="none" stroke-dasharray="2 2.4"/></svg>';
 
@@ -85,6 +90,29 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 @keyframes ckLed{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes ckSwing{0%,6%{transform:rotate(38deg)}11%{transform:rotate(-62deg)}17%{transform:rotate(-48deg)}32%,100%{transform:rotate(38deg)}}
 @keyframes ckBall{0%{transform:translate(50cqw,40cqh) scale(.25) rotate(0);opacity:0}2%{opacity:1}9%{transform:translate(86cqw,74cqh) scale(1.1) rotate(200deg);opacity:1}24%{transform:translate(62cqw,26cqh) scale(.9) rotate(620deg)}40%{transform:translate(36cqw,8cqh) scale(.6) rotate(1000deg);opacity:1}52%{transform:translate(16cqw,6cqh) scale(.38) rotate(1300deg);opacity:.8}60%,100%{transform:translate(4cqw,12cqh) scale(.25) rotate(1500deg);opacity:0}}
+.ck-athletes{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.ck-player{position:absolute;overflow:visible;filter:drop-shadow(0 1cqh 1cqh #02061799)}
+.ck-bowler{left:26%;bottom:7%;height:34%;animation:ckBowlerRun 5.8s ease-in-out infinite}
+.ck-bowler .ck-run{transform-origin:50% 90%;animation:ckRunBody .55s ease-in-out infinite alternate}
+.ck-bowler .ck-arm{transform-origin:142px 96px;animation:ckArmBowl 5.8s ease-in-out infinite}
+.ck-batter{left:59%;bottom:5%;height:38%;animation:ckBatterShift 5.8s ease-in-out infinite}
+.ck-batter .ck-batbody{transform-origin:50% 85%;animation:ckBatSwing 5.8s ease-in-out infinite}
+.ck-fielder{height:14%;bottom:17%;opacity:.9}
+.ck-field1{left:12%;animation:ckFieldMove 4.2s ease-in-out infinite alternate}
+.ck-field2{right:13%;bottom:20%;animation:ckFieldMove 3.7s ease-in-out infinite alternate-reverse}
+.ck-balltrail{position:absolute;left:47%;top:59%;width:1.1cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ef4444 48%,#7f1d1d 80%);box-shadow:0 0 1.5cqw #fca5a5;opacity:0;animation:ckBallFlight 5.8s linear infinite}
+.ck-scorebug{position:absolute;right:2%;top:4%;display:flex;align-items:center;gap:.8cqw;padding:.65cqw 1.2cqw;background:linear-gradient(110deg,#061a2d,#123b52);border:1px solid #facc15;border-left:.5cqw solid #facc15;border-radius:.7cqw;color:#fff;font:900 1.5cqw/1 system-ui;letter-spacing:.12em;box-shadow:0 .4cqw 1.5cqw #020617aa;animation:ckBugPulse 3s ease-in-out infinite}
+.ck-scorebug span{background:#dc2626;padding:.35cqw .65cqw;border-radius:.25cqw;animation:ckLiveBlink 1s steps(2) infinite}
+.ck-scorebug i{color:#ef4444;font-style:normal;font-size:1.2em}
+@keyframes ckBowlerRun{0%,10%{transform:translate(-9cqw,0)}35%{transform:translate(0,0)}43%{transform:translate(1cqw,-1cqh)}55%,100%{transform:translate(0,0)}}
+@keyframes ckRunBody{from{transform:rotate(-4deg) translateY(-.4cqh)}to{transform:rotate(5deg) translateY(.4cqh)}}
+@keyframes ckArmBowl{0%,36%{transform:rotate(5deg)}43%{transform:rotate(-110deg)}49%{transform:rotate(65deg)}58%,100%{transform:rotate(0)}}
+@keyframes ckBatterShift{0%,38%{transform:translateX(0)}48%{transform:translateX(-1cqw)}56%,100%{transform:translateX(0)}}
+@keyframes ckBatSwing{0%,43%{transform:rotate(0)}51%{transform:rotate(-78deg)}60%{transform:rotate(22deg)}72%,100%{transform:rotate(0)}}
+@keyframes ckFieldMove{from{transform:translateY(0)}to{transform:translateY(-1.3cqh) translateX(1cqw)}}
+@keyframes ckBallFlight{0%,39%{opacity:0;transform:translate(0,0) scale(.25)}44%{opacity:1}55%{opacity:1;transform:translate(10cqw,-9cqh) scale(1.1)}70%,100%{opacity:0;transform:translate(23cqw,-17cqh) scale(.45)}}
+@keyframes ckBugPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+@keyframes ckLiveBlink{50%{opacity:.45}}
 .cv[data-theme="cricket"] .bx{border-color:#facc15!important;box-shadow:0 0 1cqw #16a34a88;text-shadow:0 .15cqw .5cqw #000,0 0 1cqw #000a;animation:ckIn .55s cubic-bezier(.2,.9,.3,1.2) both}.cv[data-theme="cricket"] .bx:not(.cam){background:linear-gradient(135deg,#022c2273,#064e3b40)!important}
 @keyframes ckIn{from{opacity:0;transform:translateY(2.5cqw) scale(.97)}to{opacity:1}}
 .ckfx{position:absolute;inset:0;z-index:50;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
