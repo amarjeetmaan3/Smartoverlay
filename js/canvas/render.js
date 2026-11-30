@@ -113,6 +113,14 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 @keyframes ckBallFlight{0%,39%{opacity:0;transform:translate(0,0) scale(.25)}44%{opacity:1}55%{opacity:1;transform:translate(10cqw,-9cqh) scale(1.1)}70%,100%{opacity:0;transform:translate(23cqw,-17cqh) scale(.45)}}
 @keyframes ckBugPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 @keyframes ckLiveBlink{50%{opacity:.45}}
+.cv[data-theme="cricket"] .bx:not(.cam){border:1px solid #facc15!important;border-radius:1.05cqw!important;background:linear-gradient(135deg,#061a2beF,#0b4938dd 58%,#071a2bdd)!important;box-shadow:inset 0 0 0 1px #ffffff20,inset 0 0 1.6cqw #facc1520,0 .45cqw 1.5cqw #020617b8,0 0 1.1cqw #16a34a66!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:1cqw}
+.cv[data-theme="cricket"] .bx:not(.cam)::before{content:"";position:absolute;inset:0 0 auto;height:.5cqw;min-height:2px;background:linear-gradient(90deg,#facc15,#fff7bf,#16a34a);opacity:.95;pointer-events:none}
+.cv[data-theme="cricket"] .bx[data-b="question"]{border:2px solid #facc15!important;background:linear-gradient(125deg,#071b31f5,#0c3b36ed)!important;box-shadow:inset 0 0 2cqw #38bdf833,0 .6cqw 2cqw #020617cc,0 0 1.8cqw #facc1540!important}
+.cv[data-theme="cricket"] .bx[data-b="timer"]{border:2px solid #facc15!important;background:linear-gradient(135deg,#7f1d1d,#dc2626 55%,#450a0a)!important;box-shadow:0 0 2cqw #ef444477,inset 0 0 1cqw #fff5!important;font-variant-numeric:tabular-nums}
+.cv[data-theme="cricket"] .op{border:1px solid #facc1588;border-radius:.65em;background:linear-gradient(100deg,#0b2638dd,#0b4938dd);box-shadow:inset 0 1px #ffffff22}
+.cv[data-theme="cricket"] .op b{background:linear-gradient(145deg,#facc15,#b45309);color:#111827;box-shadow:0 0 .6em #facc1577}
+.cv[data-theme="cricket"] .op.ok{background:linear-gradient(100deg,#15803d,#22c55e)!important;border-color:#bbf7d0}
+.cv[data-theme="cricket"] .op.bad{background:linear-gradient(100deg,#991b1b,#ef4444)!important;border-color:#fecaca}
 .cv[data-theme="cricket"] .bx{border-color:#facc15!important;box-shadow:0 0 1cqw #16a34a88;text-shadow:0 .15cqw .5cqw #000,0 0 1cqw #000a;animation:ckIn .55s cubic-bezier(.2,.9,.3,1.2) both}.cv[data-theme="cricket"] .bx:not(.cam){background:linear-gradient(135deg,#022c2273,#064e3b40)!important}
 @keyframes ckIn{from{opacity:0;transform:translateY(2.5cqw) scale(.97)}to{opacity:1}}
 .ckfx{position:absolute;inset:0;z-index:50;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
