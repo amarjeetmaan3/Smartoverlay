@@ -55,7 +55,7 @@ button{font-weight:600;min-height:38px}input[type=number]{width:70px}input[type=
 <div class="sec">ओवरले लिंक (OBS में): <b id="lnk"></b></div>
 </div></div>
 <script type="module">
-import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=live5";import{startEditor}from"./js/canvas/editor.js?v=live4";import{startQuestions}from"./js/canvas/questions.js?v=live4";import{installThemes}from"./js/canvas/themes.js?v=live1";
+import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=live6";import{startEditor}from"./js/canvas/editor.js?v=live6";import{startQuestions}from"./js/canvas/questions.js?v=live4";import{installThemes}from"./js/canvas/themes.js?v=live1";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
 installThemes();const draw=startEditor();startQuestions(draw);window.smartOverlayDraw=draw;
