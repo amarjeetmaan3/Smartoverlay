@@ -22,7 +22,7 @@ html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden
 <body><div id="theme-bg" data-theme="classic"></div><div id="cv"></div>
 <script>(function(){var q=location.search,m=q.match(/bg=([0-9a-fA-F]{6})/),c=m?"#"+m[1]:(q.indexOf("preview")>-1?"#1b2430":"");if(c)document.documentElement.style.background=document.body.style.background=c})()</script>
 <script type="module">
-import{listenData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js?v=live4";
+import{listenData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js?v=live5";
 const cv=document.getElementById("cv"),bg=document.getElementById("theme-bg"),RT={"16:9":16/9,"9:16":9/16};let v={},inf=null;
 if(location.search.includes("info")){inf=document.createElement("div");inf.style.cssText="position:fixed;left:4px;top:4px;z-index:9;color:#0f0;background:#000a;font:12px monospace;padding:2px 4px";document.body.appendChild(inf)}
 let comp=false;
