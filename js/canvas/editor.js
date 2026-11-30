@@ -1,4 +1,4 @@
-import*as St from"./store.js";import{renderCanvas}from"./render.js?v=live6";
+import*as St from"./store.js";import{renderCanvas}from"./render.js?v=live8";
 const $=i=>document.getElementById(i)||document.createElement("i"),B=()=>St.boxes(),cur=()=>B().find(b=>b.id===sel),cl=(v,a,z)=>Math.max(a,Math.min(z,v));
 let sel=null,drag=null;
 const starter=()=>[St.mk({bind:"camera",x:2,y:2,w:38,h:42,bgOpacity:0}),St.mk({bind:"question",x:42,y:2,w:56,h:42,fs:2.2}),St.mk({bind:"timer",x:2,y:47,w:18,h:12,fs:4}),St.mk({bind:"stats",x:22,y:47,w:18,h:24,fs:1.6}),St.mk({bind:"explanation",x:42,y:47,w:56,h:30,fs:1.8}),St.mk({bind:"answer",x:2,y:74,w:38,h:14,fs:2.4})];
