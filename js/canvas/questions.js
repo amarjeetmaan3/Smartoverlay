@@ -1,4 +1,4 @@
-import*as St from"./store.js";import{correctIndex}from"./render.js?v=live4";
+import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck1";
 const $=i=>document.getElementById(i)||document.createElement("i");let bank=JSON.parse(localStorage.sq||"[]"),qi=0;
 export function parse(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",",rows=[];let r=[],c="",q=false;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
@@ -24,11 +24,11 @@ const paint=()=>{const q=D.q,os=q&&q.options||[],rev=!!D.show.answer,ci=correctI
 OP.forEach((id,i)=>{const b=$(id);if(!os[i]){b.style.display="none";return}b.style.display="";b.textContent="ABCD"[i]+". "+os[i];
 let bg="#1c2430",bc="#2b3644",col="#f4f7fb";if(rev&&i===ci){bg="#16a34a";bc="#86efac"}else if(rev&&i===D.sel){bg="#dc2626";bc="#fca5a5"}else if(!rev&&i===D.sel){bg="#f59e0b";bc="#fde68a";col="#1c1917"}else if(rev){col="#8a99ad"}
 Object.assign(b.style,{background:bg,borderColor:bc,color:col})});
-$("liveQ").textContent=q?"Q "+q.n+" / "+bank.length:"कोई सवाल नहीं";
+$("liveQ").textContent=q?"Q "+q.n+" / "+bank.length:bank.length?bank.length+" सवाल तैयार":"कोई सवाल नहीं";$("startQuiz").textContent=q?"⟲ Quiz दोबारा शुरू (Q1)":"▶ Quiz शुरू करें";
 $("revealBtn").textContent=rev?"🙈 Answer छुपाएँ":"✅ Answer दिखाएँ";
 const e=$("expBtn");e.disabled=!hasExp();e.style.opacity=hasExp()?1:.45;e.textContent=D.show.explanation?"🙈 Explanation छुपाएँ":"📖 Explanation दिखाएँ"};
 const sync=()=>{["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
-$("qinfo").textContent=bank.length?"सवाल: "+(qi+1)+" / "+bank.length:"कोई सवाल नहीं";D.total=bank.length;paint();St.pubD();redraw()};
+$("qinfo").textContent=!bank.length?"कोई सवाल नहीं":D.q?"सवाल: "+(qi+1)+" / "+bank.length:bank.length+" सवाल लोड — ▶ Quiz शुरू करें दबाएँ";D.total=bank.length;paint();St.pubD();redraw()};
 const startTimer=n=>{D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:n}};
 const stopTimer=()=>{const t=D.timer||{};if(t.running){D.timer={running:false,left:left(),total:t.total||secs()}}};
 // अगला सवाल Auto हो तो (आखिरी सवाल पर रुक जाता है)
@@ -41,13 +41,14 @@ const hideAns=()=>{stopPend();D.show.answer=0;sync()};
 const showExp=()=>{if(!D.q)return;stopPend();D.show.explanation=1;sync();if(D.show.answer)queueNext()};
 const hideExp=()=>{stopPend();D.show.explanation=0;sync()};
 const pick=i=>{if(!D.q||D.show.answer)return;D.sel=D.sel===i?-1:i;sync()};
-const load=t=>{bank=parse(t);localStorage.sq=JSON.stringify(bank);qi=0;bank.length?go(0):sync()};
+const load=t=>{bank=parse(t);localStorage.sq=JSON.stringify(bank);qi=0;stopPend();D.q=null;D.sel=-1;D.show={question:1,answer:0,explanation:0};D.timer={running:false,left:secs(),total:secs()};sync()};
+$("startQuiz").onclick=()=>go(0);
 const addOne=()=>{const question=$("newQ").value.trim();if(!question)return alert("सवाल लिखिए");const options=[$("newA").value,$("newB").value,$("newC").value,$("newD").value].map(x=>x.trim());if(options.some(x=>!x))return alert("चारों विकल्प भरें");const key=$("newCorrect").value,answer=key+". "+options["ABCD".indexOf(key)];bank.push({n:bank.length+1,question,options,answer,explanation:$("newExplain").value.trim()});localStorage.sq=JSON.stringify(bank);$("newQ").value="";["newA","newB","newC","newD","newExplain"].forEach(id=>$(id).value="");go(bank.length-1);};
 $("addQuestion").onclick=addOne;
 $("importBtn").onclick=()=>load($("csv").value);
 const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("Excel लाइब्रेरी लोड नहीं हुई"));document.head.appendChild(s)});
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(/\.xlsx?$/i.test(f.name)){await XL();const w=XLSX.read(await f.arrayBuffer());load(XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]],{FS:"\t"}))}else load(await f.text())}catch(x){alert("फ़ाइल एरर: "+x.message)}e.target.value=""};
-$("prev").onclick=()=>go(qi-1);$("next").onclick=()=>go(qi+1);$("rand").onclick=()=>go(Math.floor(Math.random()*bank.length));
+$("prev").onclick=()=>go(qi-1);$("next").onclick=()=>D.q?go(qi+1):go(0);$("rand").onclick=()=>go(Math.floor(Math.random()*bank.length));
 $("goBtn").onclick=()=>go((+$("goto").value||1)-1);
 OP.forEach((id,i)=>$(id).onclick=()=>pick(i));
 $("revealBtn").onclick=()=>D.show.answer?hideAns():reveal();
@@ -64,4 +65,4 @@ $("cm").onchange=()=>{S.cm=+$("cm").value;sync()};$("wm").onchange=()=>{S.wm=+$(
 $("scReset").onclick=()=>{S.c=S.w=S.s=0;sync()};$("cm").value=S.cm;$("wm").value=S.wm;
 setInterval(()=>{const t=D.timer;$("liveT").textContent=fmt(left());$("liveT").style.color=t&&t.running&&left()<=5?"#f87171":"";
 if(t&&t.running&&Date.now()>=t.endsAt){t.running=false;t.left=0;if(auto("autoAns"))reveal();else sync()}},250);
-D.q=bank[qi]||D.q;sync()}
+if(D.q){const k=bank.findIndex(q=>q.n===D.q.n&&q.question===D.q.question);if(k>=0)qi=k}sync()}

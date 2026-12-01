@@ -16,8 +16,9 @@ button{font-weight:600;min-height:38px}input[type=number]{width:70px}input[type=
 <body>
 <pre id="err" style="display:none;white-space:pre-wrap;background:#2a1010;color:#fff;border:1px solid #f44;padding:8px;border-radius:8px;font-size:12px"></pre>
 <script>function se(m){var e=document.getElementById("err");e.style.display="block";e.textContent="ERROR: "+m}addEventListener("error",function(x){se(x.message+" | फ़ाइल: "+(x.filename||"?")+" | लाइन: "+x.lineno)},true);addEventListener("unhandledrejection",function(x){se(x.reason&&x.reason.stack||x.reason)})</script>
-<div id="app"><div id="bar"><div class="row"><b>SmartOverlay Controller</b> <small id="ver">html v13 • Live Quiz</small><small id="ver2"></small><select id="ratio"><option>16:9</option><option>9:16</option></select><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div></div><div id="stage"><div class="wrap"><div id="cv"></div></div></div><div id="grip"><i></i></div><div id="panel">
+<div id="app"><div id="bar"><div class="row"><b>SmartOverlay Controller</b> <small id="ver">html v14 • Cricket Pro</small><small id="ver2"></small><select id="ratio"><option>16:9</option><option>9:16</option></select><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div></div><div id="stage"><div class="wrap"><div id="cv"></div></div></div><div id="grip"><i></i></div><div id="panel">
 <div class="sec" id="liveSec"><h3>🏏 Live Quiz Control</h3>
+<div class="row"><button id="startQuiz" style="flex:1;background:#15803d;font-size:16px;min-height:46px">▶ Quiz शुरू करें</button></div>
 <div class="row"><button id="prev">◀ Prev</button><b id="liveQ" style="flex:1;text-align:center">—</b><button id="next">Next ▶</button><button id="rand">🎲</button></div>
 <div class="row" style="justify-content:center"><b id="liveT" style="font-size:28px;min-width:96px;text-align:center">00:30</b><button id="tStart">▶ Start</button><button id="tPause">⏸ Pause</button><button id="tReset">⟲ Reset</button></div>
 <div class="opg"><button class="opb" id="opA">A</button><button class="opb" id="opB">B</button><button class="opb" id="opC">C</button><button class="opb" id="opD">D</button></div>
@@ -55,7 +56,7 @@ button{font-weight:600;min-height:38px}input[type=number]{width:70px}input[type=
 <div class="sec">ओवरले लिंक (OBS में): <b id="lnk"></b></div>
 </div></div>
 <script type="module">
-import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=live4";import{startEditor}from"./js/canvas/editor.js?v=live4";import{startQuestions}from"./js/canvas/questions.js?v=live4";import{installThemes}from"./js/canvas/themes.js?v=live1";
+import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck1";import{startEditor}from"./js/canvas/editor.js?v=ck1";import{startQuestions}from"./js/canvas/questions.js?v=ck1";import{installThemes}from"./js/canvas/themes.js?v=live1";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
 installThemes();const draw=startEditor();startQuestions(draw);window.smartOverlayDraw=draw;
