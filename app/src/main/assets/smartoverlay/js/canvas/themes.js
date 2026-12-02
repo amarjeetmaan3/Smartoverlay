@@ -26,14 +26,14 @@ function layout(id,ratio){
   {bind:"timer",x:0,y:75,w:20,h:25,fs:4},
   {bind:"stats",x:20,y:75,w:40,h:25,fs:1.7}
  ];
- return base.map((b,i)=>mk({...b,bg:p.panel,color:"#fff",bgOpacity: id==="minimal"?84:id==="cricket"?55:68,rad:0,bw:id==="minimal"?1:2,bc:p.accent,sh:id==="minimal"?0:16,g2:p.glow,fw:800}));
+ const ck=id==="cricket",F=ck?1.18:1.08;return base.map((b,i)=>mk({...b,fs:+(b.fs*F).toFixed(2),bg:ck?"#071a3e":p.panel,color:ck&&b.bind==="timer"?"#facc15":"#fff",bgOpacity: id==="minimal"?84:ck?78:68,rad:0,bw:ck?0:id==="minimal"?1:2,bc:p.accent,sh:ck||id==="minimal"?0:16,g2:ck?"#0b3d2e":p.glow,fw:800}));
 }
 export function installThemes(){
  const panel=document.getElementById("sec1");if(!panel)return;
  let sec=document.getElementById("themeSec");
  if(!sec){
   sec=document.createElement("div");sec.className="sec";sec.id="themeSec";
-  sec.innerHTML='<h3>🏏 Theme Presets</h3><div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme">Apply Theme</button></div><small>थीम लगाने पर पूरा लेआउट और बैकग्राउंड Controller व Live Overlay पर लागू होगा।</small><div id="themeSwatches" class="row"></div>';
+  sec.innerHTML='<h3>🏏 Theme Presets</h3><div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme">Apply Theme</button><button id="resetTheme">↺ Theme Reset</button></div><div class="row">सब बॉक्स Opacity <input type="range" id="allOp" min="0" max="100" value="78" style="flex:1"><b id="allOpV">78</b>%</div><div class="row">सब बॉक्स फ़ॉन्ट <button id="fsDn">A−</button><button id="fsUp">A+</button></div><small>थीम लगाने पर पूरा लेआउट और बैकग्राउंड Controller व Live Overlay पर लागू होगा।</small><div id="themeSwatches" class="row"></div>';
   panel.parentNode.insertBefore(sec,panel);
  }
  const pick=document.getElementById("themePick"),sw=document.getElementById("themeSwatches");
@@ -43,6 +43,13 @@ export function installThemes(){
   sw.dataset.ready="1";
  }
  function apply(id){const p=presets[id];if(!p)return;St.snap();const ratio=St.S.L.ratio||"16:9";St.S.L.theme=id;St.S.L.layouts[ratio]=layout(id,ratio);St.pubL();document.getElementById("themePick").value=id;window.dispatchEvent(new Event("smartoverlay-theme"));if(window.smartOverlayDraw)window.smartOverlayDraw();}
+ const boxes=()=>St.boxes();
+ const done=()=>{St.pubL();window.dispatchEvent(new Event("smartoverlay-theme"));if(window.smartOverlayDraw)window.smartOverlayDraw()};
+ document.getElementById("resetTheme").onclick=()=>{const id=presets[St.S.L.theme]?St.S.L.theme:pick.value;if(confirm("इस थीम का लेआउट, रंग और साइज़ मूल डिज़ाइन पर लौट जाएँगे। ठीक है?"))apply(id)};
+ const op=document.getElementById("allOp");
+ op.oninput=()=>{document.getElementById("allOpV").textContent=op.value;boxes().forEach(b=>{if(b.bind!=="camera")b.bgOpacity=+op.value});done()};
+ document.getElementById("fsUp").onclick=()=>{St.snap();boxes().forEach(b=>{if(b.fs)b.fs=+(b.fs*1.08).toFixed(2)});done()};
+ document.getElementById("fsDn").onclick=()=>{St.snap();boxes().forEach(b=>{if(b.fs)b.fs=+(b.fs/1.08).toFixed(2)});done()};
  document.getElementById("applyTheme").onclick=()=>apply(document.getElementById("themePick").value);
  if(presets[St.S.L.theme])document.getElementById("themePick").value=St.S.L.theme;
 }

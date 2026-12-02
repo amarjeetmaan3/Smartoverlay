@@ -99,6 +99,7 @@ const POS={
   fl:[5,20,35,65,80,95],roof:f=>(300-160*f*(1-f))/16,led:[43.75,2.5],gl:[[12.2,4.5,34],[87.8,4.5,34]],wv:[24,14],
   fx:[[80,380],[230,350],[400,330],[560,335],[720,355],[850,390],[150,560],[330,530],[520,540],[700,560],[260,640],[640,640]],W:900,H:1600}
 };
+const SPD={l:[3,57.5],p:[3,49.5]};
 const LED='🏏 LIVE CRICKET QUIZ  •  जवाब दीजिए  •  SIX या OUT?  •  ';
 
 // आतिशबाज़ी के बिंदु (एक box-shadow = एक परत)
@@ -130,6 +131,7 @@ export function buildScene(o,fill){
  h+=P(Q.ns[0],Q.ns[1],Q.ns[2],"ns");
  h+=P(Q.um[0],Q.um[1],Q.um[2],"um","",'<i class="ck-ua l"></i><i class="ck-ua r"></i>');
  h+=P(Q.bw[0],Q.bw[1],Q.bw[2],"bw-o","",'<i class="ckp bw" style="animation-name:ckRun_'+o+'"><i class="ck-barm"></i></i>');
+ h+='<div class="ck-spd" style="left:'+SPD[o][0]+'%;top:'+SPD[o][1]+'%"><b>138</b><span>km/h<br>FAST</span></div><div class="ck-ev"><i></i><span>BOUNDARY</span></div>';
  h+='<i class="ck-mball" style="width:'+Q.bs+'cqh;animation-name:ckBall_'+o+'"></i>';
  h+='</div>';
  return h}
@@ -169,6 +171,10 @@ export const CK_CSS=`
 .ckp.bw{left:0;top:0;width:100%;height:100%;transform:none;background-image:${enc(IMG.bw)};transform-origin:50% 100%;animation:7s linear infinite}
 .ck-barm{left:70%;top:29%;width:14%;height:26%;border-radius:1cqh;background:linear-gradient(#1d4ed8 82%,${SK} 82%);transform-origin:50% 6%;animation:ckArm 7s linear infinite}
 .ck-mball{position:absolute;left:0;top:0;aspect-ratio:1;background:center/100% 100% no-repeat ${enc(BALLSVG)};opacity:0;animation:7s linear infinite}
+.ck-spd{position:absolute;display:flex;align-items:center;gap:.8cqh;padding:.5cqh 1.3cqh;border-radius:.6cqh;background:linear-gradient(90deg,#0b1f4a,#123a85);border-left:.6cqh solid #facc15;color:#fff;font:900 1.7cqh/1 system-ui,sans-serif;box-shadow:0 .4cqh 1cqh #000a;opacity:0;animation:ckSpd 7s ease-out infinite}.ck-spd b{font-size:3.6cqh;color:#facc15;font-variant-numeric:tabular-nums}.ck-spd span{font-size:1.2cqh;letter-spacing:.1em;line-height:1.2}
+.ck-ev{position:absolute;left:0;right:0;top:34%;height:9%;overflow:hidden;opacity:0;animation:ckEv 7s ease-out infinite;pointer-events:none}.ck-ev i{position:absolute;inset:0;background:linear-gradient(100deg,transparent 0,#facc15 18%,#f59e0b 50%,#facc15 82%,transparent 100%);opacity:.92}.ck-ev span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 4.4cqh/1 Impact,system-ui,sans-serif;letter-spacing:.3em;color:#111827}
+@keyframes ckSpd{0%,36%{opacity:0;transform:translateX(-120%)}40%{opacity:1;transform:translateX(0)}56%{opacity:1;transform:translateX(0)}60%,100%{opacity:0;transform:translateX(-120%)}}
+@keyframes ckEv{0%,64%{opacity:0;transform:scaleX(.1)}68%{opacity:1;transform:scaleX(1)}82%{opacity:1;transform:scaleX(1)}88%,100%{opacity:0;transform:scaleX(1.1)}}
 @keyframes ckFlick{0%{opacity:.75}40%{opacity:1}55%{opacity:.85}100%{opacity:1}}
 @keyframes ckWave{from{transform:translateX(-120%)}to{transform:translateX(560%)}}
 @keyframes ckFlash{0%,82%{opacity:0}85%{opacity:1}100%{opacity:0}}
@@ -184,10 +190,10 @@ export const CK_CSS=`
 @keyframes ckUmpR{0%,62%{transform:rotate(0)}68%,88%{transform:rotate(-168deg)}94%,100%{transform:rotate(0)}}
 
 /* ---------- ब्रॉडकास्ट-स्टाइल बॉक्स ---------- */
-.cv[data-theme="cricket"] .bx:not(.cam){background:linear-gradient(105deg,#071a3ee8 0%,#0b2a5cc4 60%,#0b3d2ea8 100%)!important;border:none!important;border-top:.35cqmin solid #facc15!important;box-shadow:inset 0 -.55cqmin 0 #f59e0b,inset 0 .1cqmin 0 #ffffff22,0 .5cqmin 1.4cqmin #000b!important;text-shadow:0 .15cqmin .45cqmin #000;animation:ckIn .5s cubic-bezier(.2,.9,.3,1.1) both;padding-top:3.4cqmin}
+.cv[data-theme="cricket"] .bx:not(.cam){border-top:.35cqmin solid #facc15;box-shadow:inset 0 -.55cqmin 0 #f59e0b,inset 0 .1cqmin 0 #ffffff22,0 .5cqmin 1.4cqmin #000b;text-shadow:0 .15cqmin .45cqmin #000;animation:ckIn .5s cubic-bezier(.2,.9,.3,1.1) both;padding-top:3.4cqmin}
 .cv[data-theme="cricket"] .bx[data-lbl]::before{content:attr(data-lbl);position:absolute;left:0;top:0;z-index:2;padding:.55cqmin 2.4cqmin .55cqmin 1.4cqmin;font:900 1.7cqmin/1 system-ui,sans-serif;letter-spacing:.14em;color:#111827;background:linear-gradient(90deg,#facc15,#f59e0b);clip-path:polygon(0 0,100% 0,calc(100% - 1.4cqmin) 100%,0 100%);text-shadow:none}
 .cv[data-theme="cricket"] .bx[data-lbl="● LIVE"]::before{background:linear-gradient(90deg,#dc2626,#991b1b);color:#fff;animation:ckLive 1.2s steps(2) infinite}
-.cv[data-theme="cricket"] .bx[data-b=timer]{color:#facc15!important;font-variant-numeric:tabular-nums}
+.cv[data-theme="cricket"] .bx[data-b=timer]{font-variant-numeric:tabular-nums}
 .cv[data-theme="cricket"] .bx[data-b=timer]::after{background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);opacity:1;height:9%}
 .cv[data-theme="cricket"] .bx.empty{background:none!important;border:none!important;box-shadow:none!important}
 .cv[data-theme="cricket"] .bx.empty::before{display:none}
