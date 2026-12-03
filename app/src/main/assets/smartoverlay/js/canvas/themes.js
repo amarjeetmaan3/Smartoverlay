@@ -1,55 +1,44 @@
 import * as St from "./store.js";
-const presets={
- neon:{name:"Neon Arena",bg:"#080b22",panel:"#11183d",accent:"#00e5ff",glow:"#7c3aed"},
- gold:{name:"Golden Quiz",bg:"#17100a",panel:"#30200d",accent:"#ffd166",glow:"#f97316"},
- studio:{name:"Broadcast Studio",bg:"#071b2b",panel:"#12344b",accent:"#38bdf8",glow:"#2563eb"},
- minimal:{name:"Clean Minimal",bg:"#101820",panel:"#263746",accent:"#f8fafc",glow:"#64748b"},
- cosmic:{name:"Cosmic Night",bg:"#160b2e",panel:"#2b1550",accent:"#d8b4fe",glow:"#a855f7"},
- cricket:{name:"🏏 Cricket Stadium",bg:"#041b12",panel:"#073b25",accent:"#facc15",glow:"#16a34a"}
+// हर थीम सिर्फ़ "शुरुआती डिज़ाइन" है — लगाने के बाद हर बॉक्स की हर चीज़ बदली जा सकती है।
+export const presets={
+ neon:{name:"Neon Arena",panel:"#11183d",g2:"#7c3aed",bw:2,bc:"#00e5ff",sh:14,shc:"#00e5ffaa",bgo:70,anim:"fade",tag:0,fsx:1.08},
+ gold:{name:"Golden Quiz",panel:"#30200d",g2:"#f97316",bw:2,bc:"#ffd166",sh:12,shc:"#f9731688",bgo:70,anim:"slide",tag:0,fsx:1.08},
+ studio:{name:"Broadcast Studio",panel:"#12344b",g2:"#2563eb",bw:0,bc:"#38bdf8",sh:10,shc:"#000000aa",bgo:74,anim:"slide",tag:1,tagbg:"#38bdf8",tagfg:"#04111c",bar:.6,barc:"#38bdf8",fsx:1.1},
+ minimal:{name:"Clean Minimal",panel:"#263746",g2:"",bw:1,bc:"#94a3b8",sh:0,shc:"#000000cc",bgo:84,anim:"fade",tag:0,fsx:1.08},
+ cosmic:{name:"Cosmic Night",panel:"#2b1550",g2:"#a855f7",bw:2,bc:"#d8b4fe",sh:14,shc:"#a855f7aa",bgo:66,anim:"pop",tag:0,fsx:1.08},
+ cricket:{name:"🏏 Cricket Stadium",panel:"#071a3e",g2:"#0b3d2e",bw:0,bc:"#facc15",sh:14,shc:"#000000bb",bgo:78,anim:"pop",tag:1,tagbg:"#facc15",tagfg:"#111827",bar:.35,barc:"#facc15",tsh:6,timer:"#facc15",fsx:1.18}
 };
-const mk=o=>St.mk(o);
-function layout(id,ratio){
- const tall=ratio==="9:16",p=presets[id];
- // हर बॉक्स किनारे से किनारे तक जुड़ा है: बीच में खाली पट्टी नहीं।
- const base=tall?[
-  {bind:"qno",x:0,y:0,w:100,h:8,fs:3.1},
-  {bind:"question",x:0,y:8,w:100,h:32,fs:3.0},
-  {bind:"answer",x:0,y:40,w:100,h:18,fs:2.8},
-  {bind:"explanation",x:0,y:58,w:100,h:25,fs:2.0},
-  {bind:"timer",x:0,y:83,w:30,h:17,fs:4},
-  {bind:"stats",x:30,y:83,w:70,h:17,fs:1.7}
- ]:[
-  {bind:"qno",x:0,y:0,w:100,h:10,fs:2.1},
-  {bind:"question",x:0,y:10,w:100,h:40,fs:3.0},
-  {bind:"answer",x:0,y:50,w:60,h:25,fs:2.7},
-  {bind:"explanation",x:60,y:50,w:40,h:50,fs:1.9},
-  {bind:"timer",x:0,y:75,w:20,h:25,fs:4},
-  {bind:"stats",x:20,y:75,w:40,h:25,fs:1.7}
- ];
- const ck=id==="cricket",F=ck?1.18:1.08;return base.map((b,i)=>mk({...b,fs:+(b.fs*F).toFixed(2),bg:ck?"#071a3e":p.panel,color:ck&&b.bind==="timer"?"#facc15":"#fff",bgOpacity: id==="minimal"?84:ck?78:68,rad:0,bw:ck?0:id==="minimal"?1:2,bc:p.accent,sh:ck||id==="minimal"?0:16,g2:ck?"#0b3d2e":p.glow,fw:800}));
+const TAG={question:"QUESTION",answer:"ANSWER",explanation:"EXPLANATION",timer:"TIMER",stats:"SCORECARD",qno:"● LIVE"};
+const GEO={
+ "9:16":[{bind:"qno",x:0,y:0,w:100,h:6,fs:3.4},{bind:"question",x:0,y:6,w:100,h:34,fs:3.7},{bind:"answer",x:0,y:40,w:100,h:5,fs:2.8},{bind:"explanation",x:0,y:62,w:100,h:20,fs:2.5},{bind:"timer",x:0,y:83,w:30,h:17,fs:5},{bind:"stats",x:30,y:83,w:70,h:17,fs:2.2}],
+ "16:9":[{bind:"qno",x:0,y:0,w:58,h:9,fs:1.9},{bind:"stats",x:58,y:0,w:42,h:9,fs:1.25},{bind:"question",x:0,y:9,w:100,h:38,fs:3.4},{bind:"answer",x:0,y:80,w:34,h:20,fs:2.8},{bind:"timer",x:34,y:84,w:20,h:16,fs:4.4},{bind:"explanation",x:58,y:78,w:42,h:22,fs:1.9}]};
+export function layout(id,ratio){
+ const p=presets[id];if(!p)return[];
+ return GEO[ratio==="9:16"?"9:16":"16:9"].map(b=>{const t=p.tag&&["question","answer","explanation"].includes(b.bind)&&TAG[b.bind];
+  return St.mk({...b,k:b.bind,fs:+(b.fs*p.fsx).toFixed(2),bg:p.panel,g2:p.g2,bgOpacity:p.bgo,color:b.bind==="timer"&&p.timer?p.timer:"#ffffff",fw:800,rad:0,bw:p.bw,bc:p.bc,sh:p.sh,shc:p.shc,tsh:p.tsh||0,anim:p.anim,eh:b.bind==="answer"||b.bind==="explanation"?1:0,tag:t||"",tagbg:b.bind==="qno"&&t?"#dc2626":p.tagbg||"#facc15",tagfg:b.bind==="qno"&&t?"#ffffff":p.tagfg||"#111827",bar:p.bar||0,barc:p.barc||"#facc15"})});
 }
+// किसी एक बॉक्स का मूल (थीम वाला) रूप: थीम में उसी k / bind का बॉक्स
+export function defaultFor(b){const id=St.S.L.theme;if(!presets[id])return null;return layout(id,St.S.L.ratio).find(x=>x.k===(b.k||b.bind))||null}
+const NEW=["tag","tagbg","tagfg","bar","barc","shc","anim","eh","tsh","va","pad","lh","tt"];
+// पुराने सेव किए लेआउट में नए फ़ील्ड सिर्फ़ तब भरता है जब वे मौजूद ही न हों (बदलाव मिटाए नहीं जाते)
+function migrate(){const L=St.S.L;if(!presets[L.theme]||L.mig===3)return;
+ Object.keys(L.layouts||{}).forEach(r=>{const defs=layout(L.theme,r);(L.layouts[r]||[]).forEach(b=>{const d=defs.find(x=>x.k===b.bind);if(!d)return;NEW.forEach(k=>{if(b[k]===undefined||(b.k===undefined&&["tag","tagbg","tagfg","bar","barc","shc","anim","eh"].includes(k)))b[k]=d[k]});b.k=b.k||b.bind})});
+ L.mig=3;St.pubL()}
 export function installThemes(){
- const panel=document.getElementById("sec1");if(!panel)return;
- let sec=document.getElementById("themeSec");
- if(!sec){
-  sec=document.createElement("div");sec.className="sec";sec.id="themeSec";
-  sec.innerHTML='<h3>🏏 Theme Presets</h3><div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme">Apply Theme</button><button id="resetTheme">↺ Theme Reset</button></div><div class="row">सब बॉक्स Opacity <input type="range" id="allOp" min="0" max="100" value="78" style="flex:1"><b id="allOpV">78</b>%</div><div class="row">सब बॉक्स फ़ॉन्ट <button id="fsDn">A−</button><button id="fsUp">A+</button></div><small>थीम लगाने पर पूरा लेआउट और बैकग्राउंड Controller व Live Overlay पर लागू होगा।</small><div id="themeSwatches" class="row"></div>';
-  panel.parentNode.insertBefore(sec,panel);
- }
- const pick=document.getElementById("themePick"),sw=document.getElementById("themeSwatches");
- if(!pick||!sw)return;
- if(!sw.dataset.ready){
-  Object.entries(presets).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name;b.style.cssText="border-color:"+p.accent+";background:linear-gradient(120deg,"+p.bg+","+p.panel+")";b.onclick=()=>{pick.value=id;apply(id)};sw.appendChild(b)});
-  sw.dataset.ready="1";
- }
- function apply(id){const p=presets[id];if(!p)return;St.snap();const ratio=St.S.L.ratio||"16:9";St.S.L.theme=id;St.S.L.layouts[ratio]=layout(id,ratio);St.pubL();document.getElementById("themePick").value=id;window.dispatchEvent(new Event("smartoverlay-theme"));if(window.smartOverlayDraw)window.smartOverlayDraw();}
- const boxes=()=>St.boxes();
- const done=()=>{St.pubL();window.dispatchEvent(new Event("smartoverlay-theme"));if(window.smartOverlayDraw)window.smartOverlayDraw()};
- document.getElementById("resetTheme").onclick=()=>{const id=presets[St.S.L.theme]?St.S.L.theme:pick.value;if(confirm("इस थीम का लेआउट, रंग और साइज़ मूल डिज़ाइन पर लौट जाएँगे। ठीक है?"))apply(id)};
- const op=document.getElementById("allOp");
- op.oninput=()=>{document.getElementById("allOpV").textContent=op.value;boxes().forEach(b=>{if(b.bind!=="camera")b.bgOpacity=+op.value});done()};
- document.getElementById("fsUp").onclick=()=>{St.snap();boxes().forEach(b=>{if(b.fs)b.fs=+(b.fs*1.08).toFixed(2)});done()};
- document.getElementById("fsDn").onclick=()=>{St.snap();boxes().forEach(b=>{if(b.fs)b.fs=+(b.fs/1.08).toFixed(2)});done()};
- document.getElementById("applyTheme").onclick=()=>apply(document.getElementById("themePick").value);
- if(presets[St.S.L.theme])document.getElementById("themePick").value=St.S.L.theme;
+ const sec=document.getElementById("themeSec");if(!sec)return;
+ const pick=document.getElementById("themePick"),sw=document.getElementById("themeSwatches");if(!pick||!sw)return;
+ migrate();
+ const redraw=()=>{St.pubL();window.dispatchEvent(new Event("smartoverlay-theme"));if(window.smartOverlayDraw)window.smartOverlayDraw()};
+ const apply=id=>{if(!presets[id])return;St.snap();const r=St.S.L.ratio||"16:9";St.S.L.theme=id;St.S.L.mig=3;St.S.L.layouts[r]=layout(id,r);pick.value=id;redraw()};
+ if(!sw.dataset.ready){Object.entries(presets).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name;b.style.cssText="border-color:"+p.bc+";background:linear-gradient(120deg,"+p.panel+","+(p.g2||p.panel)+")";b.onclick=()=>{pick.value=id;apply(id)};sw.appendChild(b)});sw.dataset.ready="1"}
+ const boxes=()=>St.boxes(),$=i=>document.getElementById(i);
+ $("applyTheme").onclick=()=>apply(pick.value);
+ $("resetTheme").onclick=()=>{const id=presets[St.S.L.theme]?St.S.L.theme:pick.value;if(confirm("पूरे लेआउट के रंग, साइज़ और जगह थीम के मूल डिज़ाइन पर लौटेंगे। ठीक है?"))apply(id)};
+ $("allOp").oninput=()=>{$("allOpV").textContent=$("allOp").value;boxes().forEach(b=>{if(b.bind!=="camera")b.bgOpacity=+$("allOp").value});redraw()};
+ const fs=m=>{St.snap();boxes().forEach(b=>{if(b.fs)b.fs=+(b.fs*m).toFixed(2)});redraw()};
+ $("fsUp").onclick=()=>fs(1.08);$("fsDn").onclick=()=>fs(1/1.08);
+ $("bgOff").checked=!!St.S.L.bgOff;$("bgc").value=St.S.L.bgc||"#000000";
+ $("bgOff").onchange=()=>{St.snap();St.S.L.bgOff=$("bgOff").checked;redraw()};
+ $("bgc").oninput=()=>{St.S.L.bgc=$("bgc").value;redraw()};
+ if(presets[St.S.L.theme])pick.value=St.S.L.theme;
 }

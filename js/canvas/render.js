@@ -1,7 +1,7 @@
-import{buildScene,CK_CSS}from"./cricket.js?v=ck2";
+import{buildScene,CK_CSS}from"./cricket.js?v=ck3";
 const f2=n=>String(n).padStart(2,"0"),fmt=s=>f2(Math.floor(s/60))+":"+f2(s%60);
 const left=t=>t.running?Math.max(0,Math.ceil((t.endsAt-Date.now())/1000)):(t.left||0);
-let THEME="";const LET="ABCD",LBL={question:"QUESTION",answer:"ANSWER",explanation:"EXPLANATION",timer:"TIMER",stats:"SCORECARD",qno:"● LIVE"};
+let THEME="";const LET="ABCD",LBL={};
 
 // सही ऑप्शन का index (0-3) निकालता है। answer "B. text", "B", या पूरा ऑप्शन टेक्स्ट हो सकता है।
 export function correctIndex(q){
@@ -53,16 +53,6 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 @keyframes bgCosmic{0%{background-position:0% 0%;transform:rotate(-3deg) scale(1)}100%{background-position:100% 100%;transform:rotate(3deg) scale(1.12)}}
 @keyframes bgMinimal{0%{background-position:0% 50%}100%{background-position:100% 50%}}
 .cv .bx{z-index:1}
-.cv[data-theme="neon"] .bx{box-shadow:0 0 1.2cqw #00e5ff99,inset 0 0 1cqw #7c3aed55;animation:themeNeon 3s ease-in-out infinite alternate}
-.cv[data-theme="gold"] .bx{box-shadow:0 .5cqw 1.5cqw #f9731666;animation:themeGold .7s ease-out both}
-.cv[data-theme="studio"] .bx{box-shadow:0 .4cqw 1.2cqw #0009;animation:themeStudio .65s cubic-bezier(.2,.8,.2,1) both}
-.cv[data-theme="cosmic"] .bx{box-shadow:0 0 1.5cqw #a855f799;animation:themeCosmic 1s ease-out both}
-.cv[data-theme="minimal"] .bx{box-shadow:none;animation:themeMinimal .4s ease-out both}
-@keyframes themeNeon{from{filter:brightness(.92)}to{filter:brightness(1.18)}}
-@keyframes themeGold{from{opacity:0;transform:translateY(2cqw) scale(.97)}to{opacity:1}}
-@keyframes themeStudio{from{opacity:0;transform:translateX(-2cqw)}to{opacity:1}}
-@keyframes themeCosmic{from{opacity:0;filter:blur(8px);transform:scale(.96)}to{opacity:1;filter:blur(0);transform:scale(1)}}
-@keyframes themeMinimal{from{opacity:0}to{opacity:1}}
 .bx{position:absolute;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;font-family:system-ui,sans-serif;font-weight:700;line-height:1.2;padding:.65cqw}
 .cv:not(.ed) .bx{transition:left .08s linear,top .08s linear,width .08s linear,height .08s linear}
 .bx img,.bx canvas{transition:transform .12s linear}
@@ -85,6 +75,11 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 .st{width:100%;height:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:.35em}.sc{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:.3em;background:#ffffff14;padding:.2em}.sc b{font-size:1.9em;line-height:1;font-variant-numeric:tabular-nums}.sc small{font-size:.62em;letter-spacing:.12em;opacity:.85;margin-top:.25em}
 .sc.c b{color:#4ade80}.sc.w b{color:#f87171}.sc.s b{color:#fbbf24}
 .qn{width:100%;display:flex;align-items:center;justify-content:center;gap:.8em;flex-wrap:wrap}.qt{letter-spacing:.08em;font-weight:900}.qp{display:flex;gap:.22em;flex-wrap:wrap}.qp i{width:.55em;height:.55em;border-radius:50%;background:#ffffff40}.qp i.dn{background:#4ade80}.qp i.now{background:#facc15;box-shadow:0 0 .5em #facc15;transform:scale(1.3)}
+.bx .tg{position:absolute;left:0;top:0;z-index:2;padding:.55cqmin 2.4cqmin .55cqmin 1.4cqmin;font:900 1.7cqmin/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:none;text-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 1.4cqmin) 100%,0 100%);white-space:nowrap;text-decoration:none}
+.bx .tg.live{animation:ckLive 1.2s steps(2) infinite}.bx .br{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.bx.empty{background:none!important;border:none!important;box-shadow:none!important}.bx.empty .tg,.bx.empty .br{display:none}
+.a-fade{animation:aFade .5s}.a-slide{animation:aSlide .55s cubic-bezier(.2,.9,.3,1.1)}.a-pop{animation:aPop .55s cubic-bezier(.2,1.4,.3,1)}
+@keyframes aFade{from{opacity:0}}@keyframes aSlide{from{opacity:0;transform:translateX(-3cqw)}}@keyframes aPop{from{opacity:0;transform:scale(.88)}}
 .bx[data-b=timer]::after{content:"";position:absolute;left:0;bottom:0;height:7%;width:100%;background:currentColor;opacity:.75;transform-origin:0 50%;transform:scaleX(var(--tp,0));transition:transform .25s linear}
 .cv .bx.low{color:#fecaca!important;box-shadow:0 0 2cqw #ef4444!important;animation:tLow .5s ease-in-out infinite alternate!important}
 @keyframes tLow{from{transform:scale(1)}to{transform:scale(1.04)}}`+CK_CSS;document.head.appendChild(s)}
@@ -100,7 +95,7 @@ function statsEl(d){const c=d.score||{c:0,w:0,s:0,cm:1,wm:0},g=document.createEl
 // सवाल नंबर + प्रगति की बिंदियाँ
 function qnoEl(d){const q=d.q,n=q?q.n:0,T=d.total||0,w=document.createElement("div");w.className="qn";const a=document.createElement("span");a.className="qt";a.textContent=q?"QUESTION "+n+" / "+T:(T?T+" QUESTIONS READY":"CRICKET QUIZ");w.appendChild(a);
 if(T&&T<=60){const p=document.createElement("span");p.className="qp";for(let i=1;i<=T;i++){const k=document.createElement("i");if(i<n)k.className="dn";else if(i==n)k.className="now";p.appendChild(k)}w.appendChild(p)}return w}
-function make(b,t,ed,sel,cy,d,wide){const e=document.createElement("div"),cam=b.bind=="camera",al=Math.round(b.bgOpacity*2.55).toString(16).padStart(2,"0"),c1=b.bg+al;e.className="bx"+(b.id===sel?" sel":"")+(cam?" cam":"")+(!ed&&!t&&(b.bind=="answer"||b.bind=="explanation")?" empty":"");e.dataset.id=b.id;if(LBL[b.bind])e.dataset.lbl=LBL[b.bind];if(b.hide)e.style.opacity=.3;Object.assign(e.style,{color:b.color,fontSize:b.fs+"cqw",background:cam&&!ed?"none":b.g2?"linear-gradient(135deg,"+c1+","+b.g2+al+")":c1,fontFamily:b.ff||"system-ui,sans-serif",fontWeight:b.fw||700,letterSpacing:(b.ls||0)+"em",textAlign:b.al||"center",justifyContent:{left:"flex-start",right:"flex-end"}[b.al]||"center",border:b.bw?b.bw+"px solid "+(b.bc||"#fff"):THEME=="cricket"?"":"none",borderRadius:(b.rad||0)+"cqw",boxShadow:b.sh?"0 0 "+b.sh+"px #000c":THEME=="cricket"?"":"none"});if(ed&&!t&&b.bind!="image"&&b.bind!="pdf")t="["+b.bind+"]";
+function make(b,t,ed,sel,cy,d,wide,fresh){const e=document.createElement("div"),cam=b.bind=="camera",al=Math.round(b.bgOpacity*2.55).toString(16).padStart(2,"0"),c1=b.bg+al;e.className="bx"+(b.id===sel?" sel":"")+(cam?" cam":"")+(!ed&&!t&&b.eh?" empty":"")+(fresh&&!ed&&b.anim?" a-"+b.anim:"");e.dataset.id=b.id;if(LBL[b.bind])e.dataset.lbl=LBL[b.bind];if(b.hide)e.style.opacity=.3;Object.assign(e.style,{color:b.color,fontSize:b.fs+"cqw",background:cam&&!ed?"none":b.g2?"linear-gradient(135deg,"+c1+","+b.g2+al+")":c1,fontFamily:b.ff||"system-ui,sans-serif",fontWeight:b.fw||700,letterSpacing:(b.ls||0)+"em",textAlign:b.al||"center",justifyContent:{left:"flex-start",right:"flex-end"}[b.al]||"center",border:b.bw?b.bw+"px solid "+(b.bc||"#fff"):"none",borderRadius:(b.rad||0)+"cqw",boxShadow:b.sh?"0 0 "+b.sh+"px "+(b.shc||"#000000cc"):"none",alignItems:{top:"flex-start",bottom:"flex-end"}[b.va]||"center",padding:b.pad!=null?b.pad+"cqw":"",paddingTop:b.tag?"calc("+(b.pad!=null?b.pad:.65)+"cqw + 3.2cqmin)":"",lineHeight:b.lh||1.2,textTransform:b.tt||"none",textShadow:b.tsh>0?"0 1px "+b.tsh+"px #000,0 0 "+b.tsh*1.5+"px #0008":"none"});if(ed&&!t&&b.bind!="image"&&b.bind!="pdf")t="["+b.bind+"]";
 if(b.bind=="image"){const U=Object.values(b.urls||[]),Ls=U.length?U:[b.text||""],sc=(b.sec||5)*1000,k=Math.floor(Date.now()/sc)%Ls.length,i=new Image();i.src=Ls[k];i.style.cssText="width:100%;height:100%;pointer-events:none;object-fit:"+(b.fit||"contain");if(Ls.length>1){i._u=Ls;i._s=sc;i.dataset.sl=1;i.dataset.k=k}e.appendChild(i)}
 else if(b.bind=="pdf"){const c=document.createElement("canvas");c.style.cssText="width:100%;height:100%;object-fit:contain;pointer-events:none";e.appendChild(c);pdf(c,b.text,b.page||1)}
 else if(b.bind=="timer"){e.dataset.b="timer";e.textContent=t}
@@ -108,7 +103,9 @@ else if(b.bind=="question"&&!b.dir&&d&&d.q&&(d.show||{}).question){e.dataset.b="
 else if(b.bind=="stats"&&!b.dir&&d){e.dataset.b="stats";e.appendChild(statsEl(d))}
 else if(b.bind=="qno"&&!b.dir&&d){e.dataset.b="qno";e.appendChild(qnoEl(d))}
 else if(b.dir)e.appendChild(mq(b,t));else e.textContent=t;
-if(cy){const w=document.createElement("div");w.className="cw";w.style.cssText="display:flex;align-items:center;justify-content:center;flex:none;width:100%;height:"+100/cy+"%;transform:scaleY("+cy+")";while(e.firstChild)w.appendChild(e.firstChild);e.appendChild(w)}if(ed&&b.id===sel){const h=document.createElement("i");h.className="rz";e.appendChild(h)}return e}
+if(cy){const w=document.createElement("div");w.className="cw";w.style.cssText="display:flex;align-items:center;justify-content:center;flex:none;width:100%;height:"+100/cy+"%;transform:scaleY("+cy+")";while(e.firstChild)w.appendChild(e.firstChild);e.appendChild(w)}if(b.bar>0&&!cam){const z=document.createElement("s");z.className="br";z.style.cssText="height:"+b.bar+"cqmin;background:"+(b.barc||"#facc15");e.appendChild(z)}
+if(b.tag&&!cam){const z=document.createElement("u");z.className="tg"+(/^●/.test(b.tag)?" live":"");z.textContent=b.tag;z.style.cssText="background:"+(b.tagbg||"#facc15")+";color:"+(b.tagfg||"#111827");e.appendChild(z)}
+if(ed&&b.id===sel){const h=document.createElement("i");h.className="rz";e.appendChild(h)}return e}
 // कैमरा बॉक्स की जगह पूरे कैनवास (थीम बैकग्राउंड + सब बॉक्स) से काट दी जाती है, ताकि पीछे का कैमरा दिखे
 export function camClip(bs){const cs=bs.filter(b=>b.bind=="camera"&&!b.hide&&b.w>0&&b.h>0);if(!cs.length)return"";const f=v=>(+v).toFixed(3)+"%";
 return"polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,"+cs.map(c=>f(c.x)+" "+f(c.y)+","+f(c.x+c.w)+" "+f(c.y)+","+f(c.x+c.w)+" "+f(c.y+c.h)+","+f(c.x)+" "+f(c.y+c.h)+","+f(c.x)+" "+f(c.y)+",0% 0%").join(",")+")"}
@@ -128,8 +125,8 @@ const cols=ok?["#facc15","#22c55e","#38bdf8","#f472b6","#fff"]:["#ef4444","#f973
 for(let i=0;i<(ok?28:12);i++){const a=Math.random()*6.283,r=25+Math.random()*30;h+='<i class="ckc" style="background:'+cols[i%cols.length]+';--dx:'+(Math.cos(a)*r).toFixed(1)+'cqw;--dy:'+(Math.sin(a)*r).toFixed(1)+'cqh;--r:'+Math.round(Math.random()*720-360)+'deg;animation-delay:'+(Math.random()*.15).toFixed(2)+'s"></i>'}
 fx.innerHTML=h;clearTimeout(root._ckT);root._ckT=setTimeout(()=>{fx.innerHTML=""},2700)}
 
-export function renderCanvas(root,L,d,ed,sel){css();THEME=L.theme||"";root.className="cv"+(ed?" ed":"");root.dataset.theme=L.theme||"classic";const M=root._m||(root._m=new Map()),cy=ed?0:+root.dataset.cy||0,seen=new Set(),R=L.ratio=="9:16"?9/16:16/9;const bs=Object.values((L.layouts||{})[L.ratio]||{}).filter(b=>ed||!b.hide);
-bs.forEach((b,i)=>{const t=txt(b,d),wide=b.bind=="question"&&b.w*R>b.h*2.2,sg=JSON.stringify({...b,x:0,y:0,w:0,h:0,zoom:0,px:0,py:0,rot:0})+"|"+t+"|"+(b.id===sel)+"|"+cy+"|"+wide;let r=M.get(b.id);if(!r||r.sg!==sg){const e=make(b,t,ed,sel,cy,d,wide);if(r)r.e.replaceWith(e);r={e,sg};M.set(b.id,r)}const e=r.e,s=e.style;s.left=b.x+"%";s.top=b.y+"%";s.width=b.w+"%";s.height=b.h+"%";s.transform=b.rot?"rotate("+b.rot+"deg)":"";s.clipPath=hole(bs,i,b);const z=e.querySelector("img,canvas");if(z)z.style.transform=zt(b);if(b.bind=="question")paintOps(e,d);if(root.children[i]!==e)root.insertBefore(e,root.children[i]||null);seen.add(b.id)});
+export function renderCanvas(root,L,d,ed,sel){css();THEME=L.theme||"";root.className="cv"+(ed?" ed":"");root.dataset.theme=L.bgOff?"none":L.theme||"classic";root.style.background=L.bgOff&&L.bgc?L.bgc:"";const M=root._m||(root._m=new Map()),cy=ed?0:+root.dataset.cy||0,seen=new Set(),R=L.ratio=="9:16"?9/16:16/9;const bs=Object.values((L.layouts||{})[L.ratio]||{}).filter(b=>ed||!b.hide);
+bs.forEach((b,i)=>{const t=txt(b,d),wide=b.bind=="question"&&b.w*R>b.h*2.2,sg=JSON.stringify({...b,x:0,y:0,w:0,h:0,zoom:0,px:0,py:0,rot:0})+"|"+t+"|"+(b.id===sel)+"|"+cy+"|"+wide;let r=M.get(b.id);if(!r||r.sg!==sg){const e=make(b,t,ed,sel,cy,d,wide,!r);if(r)r.e.replaceWith(e);r={e,sg};M.set(b.id,r)}const e=r.e,s=e.style;s.left=b.x+"%";s.top=b.y+"%";s.width=b.w+"%";s.height=b.h+"%";s.transform=b.rot?"rotate("+b.rot+"deg)":"";s.clipPath=hole(bs,i,b);const z=e.querySelector("img,canvas");if(z)z.style.transform=zt(b);if(b.bind=="question")paintOps(e,d);if(root.children[i]!==e)root.insertBefore(e,root.children[i]||null);seen.add(b.id)});
 M.forEach((r,id)=>{if(!seen.has(id)){r.e.remove();M.delete(id)}});
-root.style.clipPath=ed?"":camClip(bs);const fx=cricketLayers(root,L.theme=="cricket",(L.ratio=="9:16"?"p":"l")+(cy?"f":""));cricketBurst(root,fx,d);tick(root,d)}
+root.style.clipPath=ed?"":camClip(bs);const fx=cricketLayers(root,L.theme=="cricket"&&!L.bgOff,(L.ratio=="9:16"?"p":"l")+(cy?"f":""));cricketBurst(root,fx,d);tick(root,d)}
 export const tick=(r,d)=>{r.querySelectorAll("[data-b=timer]").forEach(e=>{const t=d.timer||{},l=left(t),tot=+t.total||0;(e.querySelector(".cw")||e).textContent=fmt(l);e.style.setProperty("--tp",tot?Math.min(1,l/tot).toFixed(3):0);e.classList.toggle("low",!!t.running&&tot>0&&l<=5)});r.querySelectorAll("img[data-sl]").forEach(i=>{const k=Math.floor(Date.now()/i._s)%i._u.length;if(i.dataset.k!=k){i.dataset.k=k;i.src=i._u[k]}})};

@@ -190,13 +190,8 @@ export const CK_CSS=`
 @keyframes ckUmpR{0%,62%{transform:rotate(0)}68%,88%{transform:rotate(-168deg)}94%,100%{transform:rotate(0)}}
 
 /* ---------- ब्रॉडकास्ट-स्टाइल बॉक्स ---------- */
-.cv[data-theme="cricket"] .bx:not(.cam){border-top:.35cqmin solid #facc15;box-shadow:inset 0 -.55cqmin 0 #f59e0b,inset 0 .1cqmin 0 #ffffff22,0 .5cqmin 1.4cqmin #000b;text-shadow:0 .15cqmin .45cqmin #000;animation:ckIn .5s cubic-bezier(.2,.9,.3,1.1) both;padding-top:3.4cqmin}
-.cv[data-theme="cricket"] .bx[data-lbl]::before{content:attr(data-lbl);position:absolute;left:0;top:0;z-index:2;padding:.55cqmin 2.4cqmin .55cqmin 1.4cqmin;font:900 1.7cqmin/1 system-ui,sans-serif;letter-spacing:.14em;color:#111827;background:linear-gradient(90deg,#facc15,#f59e0b);clip-path:polygon(0 0,100% 0,calc(100% - 1.4cqmin) 100%,0 100%);text-shadow:none}
-.cv[data-theme="cricket"] .bx[data-lbl="● LIVE"]::before{background:linear-gradient(90deg,#dc2626,#991b1b);color:#fff;animation:ckLive 1.2s steps(2) infinite}
 .cv[data-theme="cricket"] .bx[data-b=timer]{font-variant-numeric:tabular-nums}
 .cv[data-theme="cricket"] .bx[data-b=timer]::after{background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);opacity:1;height:9%}
-.cv[data-theme="cricket"] .bx.empty{background:none!important;border:none!important;box-shadow:none!important}
-.cv[data-theme="cricket"] .bx.empty::before{display:none}
 .cv[data-theme="cricket"] .op{background:linear-gradient(90deg,#0f2f6bee,#0f2f6b99);border:none;border-left:.35em solid #facc15;border-radius:.25em;box-shadow:0 .1em .4em #0008}
 .cv[data-theme="cricket"] .op b{background:#facc15;color:#111827;border-radius:.2em;text-shadow:none}
 .cv[data-theme="cricket"] .op.sel{background:linear-gradient(90deg,#f59e0b,#fbbf24);border-left-color:#fff;color:#1c1917;text-shadow:none}
