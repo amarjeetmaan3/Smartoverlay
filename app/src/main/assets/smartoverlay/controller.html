@@ -9,7 +9,7 @@
 #qk{display:none;flex:none;background:#14304a;border-top:2px solid var(--ac);padding:5px 8px;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}#qk b#qkN{color:var(--ac);text-transform:capitalize}#qk{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
 #grip{flex:none;height:24px;background:var(--p1);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:row-resize}#grip i{width:56px;height:5px;border-radius:3px;background:#51647d}
 #panel{flex:1;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch}
-#tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--p1);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+#tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--p1);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{background:none;border:0;border-radius:0;color:var(--mu);min-height:54px;padding:4px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;border-top:3px solid transparent}
 #tabs button i{font-style:normal;font-size:20px;line-height:1.1}#tabs button.on{color:var(--ac);border-top-color:var(--ac);background:#0f1a28}
 .tab{display:none}.tab.on{display:block}
@@ -36,13 +36,13 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <pre id="err" style="display:none;white-space:pre-wrap;background:#2a1010;color:#fff;border:1px solid #f44;padding:8px;border-radius:8px;font-size:12px"></pre>
 <script>function se(m){var e=document.getElementById("err");e.style.display="block";e.textContent="ERROR: "+m}addEventListener("error",function(x){se(x.message+" | फ़ाइल: "+(x.filename||"?")+" | लाइन: "+x.lineno)},true);addEventListener("unhandledrejection",function(x){se(x.reason&&x.reason.stack||x.reason)})</script>
 <div id="app">
-<div id="bar"><b>SmartOverlay</b><small id="ver">v17</small><small id="ver2"></small><select id="ratio" title="स्क्रीन साइज़"><option>16:9</option><option>9:16</option></select><button id="undo">↶</button><button id="redo">↷</button></div>
+<div id="bar"><b>SmartOverlay</b><small id="ver">v18</small><small id="ver2"></small><select id="ratio" title="स्क्रीन साइज़"><option>16:9</option><option>9:16</option></select><button id="undo">↶</button><button id="redo">↷</button></div>
 <div id="stage"><div class="wrap"><div id="cv"></div></div></div>
 <div id="qk"><b id="qkN">बॉक्स</b><button id="qFsDn">A−</button><button id="qFsUp">A+</button><span>◐</span><input type="range" id="qOp" min="0" max="100" style="width:90px"><b id="qOpV">0</b><span>Aa</span><input type="color" id="qCol" style="width:40px;height:32px"><span>BG</span><input type="color" id="qBg" style="width:40px;height:32px"></div>
 <div id="grip"><i></i></div>
 <div id="panel">
 
-<div class="tab on" data-tab="live">
+<div class="tab" data-tab="quiz">
 <div class="sec" id="liveSec"><h3>🏏 Live Quiz</h3>
 <div class="row"><button id="startQuiz" class="ok big" style="flex:1">▶ Quiz शुरू करें</button></div>
 <div class="row"><button id="prev">◀ Prev</button><b id="liveQ" style="flex:1;text-align:center">—</b><button id="next">Next ▶</button><button id="rand">🎲</button></div>
@@ -63,7 +63,11 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <div class="sec">ओवरले लिंक: <b id="lnk" style="word-break:break-all"></b></div>
 </div>
 
-<div class="tab" data-tab="box">
+<div class="tab on" data-tab="box">
+<div class="sec"><h3>🎬 सीन</h3><small>हर सीन के अपने अलग बॉक्स। जिस सीन में जो बॉक्स रखोगे, वही उसमें दिखेगा।</small>
+<div class="row"><b id="scCur" style="flex:1">लाइव सीन: —</b><button id="scNew" class="pri">＋ नई खाली सीन</button></div>
+<div class="row"><select id="scList" style="flex:1"></select><button id="scLoad" class="pri">Load</button><button id="scDel" class="warn">Delete</button></div>
+<div class="row"><input id="scName" placeholder="सीन का नाम" style="flex:1"><button id="scSave" class="ok">💾 Save</button></div></div>
 <div id="noSel" class="hint">👆 कैनवास पर कोई बॉक्स दबाओ — फिर उसकी हर चीज़ यहाँ बदलो।</div>
 <div id="insp">
 <details open><summary>📝 Content</summary><div class="in">
@@ -86,7 +90,7 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <div class="sec"><div class="row"><button id="fReset" style="flex:1">↺ यह बॉक्स थीम जैसा</button><button id="fAll" style="flex:1">इसकी स्टाइल सब पर</button></div></div>
 </div>
 <div class="sec" id="sec1"><h3>➕ बॉक्स जोड़ें</h3>
-<div class="row"><select id="addBind" style="flex:1"><option value="text">Text</option><option value="question">Question</option><option value="answer">Answer</option><option value="explanation">Explanation</option><option value="qno">Q Number</option><option value="timer">Timer</option><option value="stats">Score</option><option value="camera">Camera खिड़की</option><option value="image">Image (फ़ोटो/लिंक)</option><option value="pdf">PDF</option></select><button id="addBtn" class="pri">+ जोड़ें</button></div>
+<div class="row"><select id="addBind" style="flex:1"><option value="text">Text (लिखावट)</option><option value="image">Image (फ़ोटो / लिंक)</option><option value="pdf">PDF</option><option value="camera">Camera खिड़की</option><optgroup label="🏏 Quiz वाले (सिर्फ़ ज़रूरत हो तो)"><option value="question">Question</option><option value="answer">Answer</option><option value="explanation">Explanation</option><option value="qno">Q Number</option><option value="timer">Timer</option><option value="stats">Score</option></optgroup></select><button id="addBtn" class="pri">+ जोड़ें</button></div>
 <div class="row"><button id="addTicker">↔ चलता टेक्स्ट</button><button id="tpl">नाम-पट्टी (Lower third)</button><button id="addHi">⭐ Highlight</button></div>
 <h4>बॉक्स के औज़ार</h4>
 <div class="row"><button id="dup">Copy</button><button id="split">Split</button><button id="merge">Merge</button><button id="front">Front</button><button id="back">Back</button><button id="del" class="warn">Delete</button></div>
@@ -94,18 +98,15 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 </div>
 
 <div class="tab" data-tab="theme" id="themeSec">
-<div class="sec"><h3>🎨 थीम चुनो</h3>
+<div class="sec"><h3>🎨 थीम (रंग-रूप)</h3>
 <div id="themeSwatches" class="tgrid"></div>
-<div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme" class="pri">Apply</button><button id="resetTheme" class="warn">↺ Reset</button></div>
-<small>Apply/Reset से पूरा लेआउट थीम के मूल डिज़ाइन पर आता है। उसके बाद हर बदलाव अपने-आप सेव रहता है।</small></div>
-<div class="sec"><h3>💾 मेरी थीम / सीन</h3><small>अपना बनाया पूरा डिज़ाइन (सब बॉक्स, रंग, बैकग्राउंड) नाम देकर सेव करो, और कभी भी लाइव लगाओ।</small>
-<div class="row"><input id="scName" placeholder="नाम, जैसे APL Final" style="flex:1"><button id="scSave" class="ok">Save</button></div>
-<div class="row"><select id="scList" style="flex:1"></select><button id="scLoad" class="pri">Load (लाइव)</button><button id="scDel" class="warn">Delete</button></div></div>
-<div class="sec"><h3>🖼 बैकग्राउंड</h3><div class="row"><label class="ck"><input type="checkbox" id="bgOff"> थीम का बैकग्राउंड/सीन बंद, सिर्फ़ यह रंग:</label><input type="color" id="bgc" value="#000000" style="width:56px"></div></div>
+<div class="row"><select id="themePick" style="flex:1"><option value="neon">Neon Arena</option><option value="gold">Golden Quiz</option><option value="studio">Broadcast Studio</option><option value="minimal">Clean Minimal</option><option value="cosmic">Cosmic Night</option><option value="cricket">🏏 Cricket Stadium</option></select><button id="applyTheme" class="pri">🎨 स्टाइल लगाओ</button></div><div class="row"><button id="applyFull" style="flex:1">Quiz लेआउट के साथ</button><button id="resetTheme" class="warn" style="flex:1">↺ पूरा Reset</button></div>
+<small><b>स्टाइल लगाओ</b> = सिर्फ़ रंग/बॉर्डर/बैकग्राउंड बदलेंगे, आपके बॉक्स और टेक्स्ट वैसे ही रहेंगे (हर सीन में सुरक्षित)। <b>Quiz लेआउट</b> / <b>Reset</b> = इस सीन में थीम के सवाल-बॉक्स आ जाएँगे।</small></div>
+<div class="sec"><h3>🖼 बैकग्राउंड</h3><div class="row"><label class="ck"><input type="checkbox" id="bgOff"> थीम का बैकग्राउंड/सीन बंद, सिर्फ़ यह रंग:</label><input type="color" id="bgc" value="#000000" style="width:56px"><label class="ck"><input type="checkbox" id="bgTr"> पारदर्शी</label></div></div>
 <details><summary>⚠ सब बॉक्स एक साथ बदलो</summary><div class="in"><label class="f"><span>सब की Opacity: <b id="allOpV">78</b>%</span><input type="range" id="allOp" min="0" max="100" value="78"></label><div class="row"><b>सब का फ़ॉन्ट</b><button id="fsDn">A−</button><button id="fsUp">A+</button></div></div></details>
 </div>
 
-<div class="tab" data-tab="q">
+<div class="tab" data-tab="quiz">
 <div class="sec"><h3>❓ सवाल Import</h3><small>कॉलम: No, Question, A, B, C, D, Answer, Explanation (Excel से कॉपी-पेस्ट या CSV/Excel फ़ाइल)</small>
 <textarea id="csv" rows="3" placeholder="यहाँ पेस्ट करो"></textarea>
 <div class="row"><button id="importBtn" class="pri">Import</button><input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" style="flex:1"></div><div id="qinfo" class="mu"></div></div>
@@ -115,10 +116,10 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 </div>
 
 </div>
-<nav id="tabs"><button data-t="live" class="on"><i>▶</i>Live</button><button data-t="box"><i>🧩</i>Boxes</button><button data-t="theme"><i>🎨</i>Themes</button><button data-t="q"><i>❓</i>Questions</button><button data-t="more"><i>🔗</i>Link</button></nav>
+<nav id="tabs"><button data-t="box" class="on"><i>🧩</i>Scenes/Boxes</button><button data-t="theme"><i>🎨</i>Themes</button><button data-t="quiz"><i>🏏</i>Quiz</button><button data-t="more"><i>🔗</i>Link</button></nav>
 </div>
 <script type="module">
-import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck4";import{startEditor}from"./js/canvas/editor.js?v=ck4";import{startQuestions}from"./js/canvas/questions.js?v=ck4";import{installThemes}from"./js/canvas/themes.js?v=ck4";
+import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck5";import{startEditor}from"./js/canvas/editor.js?v=ck5";import{startQuestions}from"./js/canvas/questions.js?v=ck5";import{installThemes}from"./js/canvas/themes.js?v=ck5";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
 const tabs=[...document.querySelectorAll("#tabs button")],pan=document.getElementById("panel");
@@ -132,7 +133,7 @@ grip.addEventListener("pointermove",e=>{if(gy){localStorage.costh=Math.min(.8,Ma
 grip.addEventListener("pointerup",()=>gy=0);
 addEventListener("resize",fitCanvas);$("ratio").addEventListener("change",fitCanvas);setInterval(fitCanvas,800);fitCanvas();
 
-try{const t=localStorage.sotab;if(t&&t!=="more")showTab(t)}catch(e){}
+try{let t=localStorage.sotab;if(t==="live"||t==="q")t="quiz";if(t&&t!=="more")showTab(t)}catch(e){}
 document.getElementById("cv").addEventListener("pointerup",()=>setTimeout(()=>{const sel=document.getElementById("insp").style.display==="block";if(sel){if(!document.querySelector(".tab.on[data-tab=box]"))showTab("box");else pan.scrollTop=0}},0));
 setInterval(()=>tick(document.getElementById("cv"),St.S.D),250);
 </script></body></html>

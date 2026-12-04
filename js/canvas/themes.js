@@ -29,16 +29,21 @@ export function installThemes(){
  const pick=document.getElementById("themePick"),sw=document.getElementById("themeSwatches");if(!pick||!sw)return;
  migrate();
  const redraw=()=>{St.pubL();window.dispatchEvent(new Event("smartoverlay-theme"));if(window.smartOverlayDraw)window.smartOverlayDraw()};
+ // सिर्फ़ स्टाइल: बॉक्स, टेक्स्ट, जगह वैसी की वैसी; रंग/किनारा/छाया/बैकग्राउंड थीम के
+ const STY=["bg","g2","bgOpacity","color","fw","bw","bc","sh","shc","tsh","anim","bar","barc","rad"];
+ const applyStyle=id=>{if(!presets[id])return;St.snap();const L=St.S.L;L.theme=id;L.bgOff=false;L.init=1;
+  Object.keys(L.layouts||{}).forEach(r=>{const defs=layout(id,r);(L.layouts[r]||[]).forEach(b=>{if(["camera","image","pdf"].includes(b.bind))return;const d=defs.find(x=>x.k===b.bind)||defs.find(x=>x.k==="question");if(!d)return;STY.forEach(k=>b[k]=d[k]);if(["question","answer","explanation"].includes(b.bind)){b.tag=d.tag;b.tagbg=d.tagbg;b.tagfg=d.tagfg}})});
+  pick.value=id;redraw()};
  const apply=id=>{if(!presets[id])return;St.snap();const r=St.S.L.ratio||"16:9";St.S.L.theme=id;St.S.L.mig=3;St.S.L.layouts[r]=layout(id,r);pick.value=id;redraw()};
- if(!sw.dataset.ready){Object.entries(presets).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name;b.style.cssText="border-color:"+p.bc+";background:linear-gradient(120deg,"+p.panel+","+(p.g2||p.panel)+")";b.onclick=()=>{pick.value=id;apply(id)};sw.appendChild(b)});sw.dataset.ready="1"}
+ if(!sw.dataset.ready){Object.entries(presets).forEach(([id,p])=>{const b=document.createElement("button");b.textContent=p.name;b.style.cssText="border-color:"+p.bc+";background:linear-gradient(120deg,"+p.panel+","+(p.g2||p.panel)+")";b.onclick=()=>{pick.value=id;applyStyle(id)};sw.appendChild(b)});sw.dataset.ready="1"}
  const boxes=()=>St.boxes(),$=i=>document.getElementById(i);
- $("applyTheme").onclick=()=>apply(pick.value);
+ $("applyTheme").onclick=()=>applyStyle(pick.value);$("applyFull").onclick=()=>{if(confirm("इस सीन के बॉक्स मिटकर थीम का Quiz लेआउट आएगा। ठीक है?"))apply(pick.value)};
  $("resetTheme").onclick=()=>{const id=presets[St.S.L.theme]?St.S.L.theme:pick.value;if(confirm("पूरे लेआउट के रंग, साइज़ और जगह थीम के मूल डिज़ाइन पर लौटेंगे। ठीक है?"))apply(id)};
  $("allOp").oninput=()=>{$("allOpV").textContent=$("allOp").value;boxes().forEach(b=>{if(b.bind!=="camera")b.bgOpacity=+$("allOp").value});redraw()};
  const fs=m=>{St.snap();boxes().forEach(b=>{if(b.fs)b.fs=+(b.fs*m).toFixed(2)});redraw()};
  $("fsUp").onclick=()=>fs(1.08);$("fsDn").onclick=()=>fs(1/1.08);
- $("bgOff").checked=!!St.S.L.bgOff;$("bgc").value=St.S.L.bgc||"#000000";
+ const tr=()=>!St.S.L.bgc||St.S.L.bgc==="transparent";$("bgOff").checked=!!St.S.L.bgOff;$("bgTr").checked=tr();$("bgc").value=tr()?"#000000":St.S.L.bgc;
  $("bgOff").onchange=()=>{St.snap();St.S.L.bgOff=$("bgOff").checked;redraw()};
- $("bgc").oninput=()=>{St.S.L.bgc=$("bgc").value;redraw()};
+ $("bgc").oninput=()=>{St.S.L.bgc=$("bgc").value;$("bgTr").checked=false;redraw()};$("bgTr").onchange=()=>{St.S.L.bgc=$("bgTr").checked?"transparent":$("bgc").value;redraw()};
  if(presets[St.S.L.theme])pick.value=St.S.L.theme;
 }

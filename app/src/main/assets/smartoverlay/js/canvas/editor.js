@@ -1,14 +1,15 @@
-import*as St from"./store.js";import{renderCanvas}from"./render.js?v=ck4";import{defaultFor}from"./themes.js?v=ck4";
+import*as St from"./store.js";import{renderCanvas}from"./render.js?v=ck5";import{defaultFor}from"./themes.js?v=ck5";
 const $=i=>document.getElementById(i)||document.createElement("i"),B=()=>St.boxes(),cur=()=>B().find(b=>b.id===sel),cl=(v,a,z)=>Math.max(a,Math.min(z,v));
 let sel=null,drag=null;
 const starter=()=>[St.mk({bind:"camera",x:2,y:2,w:38,h:42,bgOpacity:0}),St.mk({bind:"question",x:42,y:2,w:56,h:42,fs:2.2}),St.mk({bind:"timer",x:2,y:47,w:18,h:12,fs:4}),St.mk({bind:"stats",x:22,y:47,w:18,h:24,fs:1.6}),St.mk({bind:"explanation",x:42,y:47,w:56,h:30,fs:1.8}),St.mk({bind:"answer",x:2,y:74,w:38,h:14,fs:2.4})];
 const F=[["fBind","bind"],["fText","text"],["fColor","color"],["fBg","bg"],["fOp","bgOpacity",2],["fFs","fs",1],["fDir","dir"],["fX","x",1],["fY","y",1],["fW","w",1],["fH","h",1],["fRot","rot",1],["fFf","ff"],["fFw","fw",1],["fAl","al"],["fLs","ls",1],["fBw","bw",1],["fBc","bc"],["fRad","rad",1],["fSh","sh",1],["fG2","g2"],["fFit","fit"],["fSec","sec",1],["fZoom","zoom",2],["fMs","ms",1],["fMg","mg",1],["fMd","md",1],["fMn","mn",1],["fVa","va"],["fPad","pad",1],["fLh","lh",1],["fTt","tt"],["fTsh","tsh",1],["fTag","tag"],["fTagbg","tagbg"],["fTagfg","tagfg"],["fBar","bar",1],["fBarc","barc"],["fShc","shc"],["fAnim","anim"]];
 const DEF={fw:700,ls:0,al:"center",bw:0,bc:"#ffffff",rad:0,sh:0,g2:"#000000",fit:"contain",sec:5,zoom:1,ff:"",rot:0,dir:"",ms:10,mg:0,md:0,mn:0,va:"center",pad:.65,lh:1.2,tt:"",tsh:0,tag:"",tagbg:"#facc15",tagfg:"#111827",bar:0,barc:"#facc15",shc:"#000000cc",anim:""};;
 const g=()=>$("snap").checked?Math.max(1,+$("gs").value||5):0,sn=v=>g()?Math.round(v/g())*g():v;
-export function draw(){const cv=$("cv");cv.parentElement.style.aspectRatio=St.RATIO[St.S.L.ratio];cv.parentElement.style.setProperty("--r",St.S.L.ratio=="9:16"?0.5625:1.7778);renderCanvas(cv,St.S.L,St.S.D,true,sel);{const s=g();cv.style.backgroundImage=s?"linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px)":"none";cv.style.backgroundSize=s+"% "+s+"%"}const b=cur();$("insp").style.display=b?"block":"none";$("noSel").style.display=b?"none":"block";{const q=$("qk");q.style.display=b?"flex":"none";if(b){$("qkN").textContent=b.bind;$("qOp").value=b.bgOpacity;$("qOpV").textContent=Math.round(b.bgOpacity);$("qCol").value=b.color||"#ffffff";$("qBg").value=b.bg||"#000000"}}document.body.classList.toggle("hs",!!b);if(b){F.forEach(([i,k])=>$(i).value=b[k]!=null?b[k]:DEF[k]??"");$("fLock").checked=!!b.lock;$("fEh").checked=!!b.eh;$("fHide").checked=!!b.hide}}
+const boxCount=()=>Object.values(St.S.L.layouts||{}).reduce((n,a)=>n+(a||[]).length,0);
+export function draw(){const cv=$("cv");cv.parentElement.style.aspectRatio=St.RATIO[St.S.L.ratio];cv.parentElement.style.setProperty("--r",St.S.L.ratio=="9:16"?0.5625:1.7778);renderCanvas(cv,St.S.L,St.S.D,true,sel);{const s=g();cv.style.backgroundImage=s?"linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px)":"none";cv.style.backgroundSize=s+"% "+s+"%"}$("scCur").textContent="लाइव सीन: "+(St.S.L.name||(boxCount()?"(बिना नाम)":"खाली"));const b=cur();$("insp").style.display=b?"block":"none";$("noSel").style.display=b?"none":"block";{const q=$("qk");q.style.display=b?"flex":"none";if(b){$("qkN").textContent=b.bind;$("qOp").value=b.bgOpacity;$("qOpV").textContent=Math.round(b.bgOpacity);$("qCol").value=b.color||"#ffffff";$("qBg").value=b.bg||"#000000"}}document.body.classList.toggle("hs",!!b);if(b){F.forEach(([i,k])=>$(i).value=b[k]!=null?b[k]:DEF[k]??"");$("fLock").checked=!!b.lock;$("fEh").checked=!!b.eh;$("fHide").checked=!!b.hide}}
 const up=()=>{St.pubL();draw()};
 export function startEditor(){const cv=$("cv");$("ver2").textContent=" | js v13";
-if(!B().length)B().push(...starter());$("ratio").value=St.S.L.ratio;
+if(!St.S.L.init){const ls=St.S.L.layouts||{};if(!(ls["16:9"]||[]).length&&!(ls["9:16"]||[]).length)B().push(...starter());St.S.L.init=1}$("ratio").value=St.S.L.ratio;
 cv.addEventListener("pointerdown",e=>{const el=e.target.closest(".bx");if(!el){sel=null;return draw()}
 sel=el.dataset.id;const b=cur(),rz=e.target.classList.contains("rz");if(b.lock&&!rz){draw();return}
 St.snap();drag={rz,sx:e.clientX,sy:e.clientY,x:b.x,y:b.y,w:b.w,h:b.h,r:cv.getBoundingClientRect()};cv.setPointerCapture(e.pointerId);draw()});
@@ -41,14 +42,15 @@ const pn=(dx,dy)=>{const b=cur();if(b){St.snap();b.px=(b.px||0)+dx;b.py=(b.py||0
 $("pL").onclick=()=>pn(-5,0);$("pR").onclick=()=>pn(5,0);$("pU").onclick=()=>pn(0,-5);$("pD").onclick=()=>pn(0,5);
 $("zRst").onclick=()=>{const b=cur();if(b){St.snap();b.zoom=1;b.px=0;b.py=0;up()}};
 $("addBtn").onclick=()=>{St.snap();const k=$("addBind").value,b=St.mk({bind:k,text:k=="text"?"नया टेक्स्ट":"",bgOpacity:k=="camera"?0:60});B().push(b);sel=b.id;up()};
-$("ratio").onchange=()=>{St.snap();St.S.L.ratio=$("ratio").value;sel=null;if(!B().length)B().push(...starter());up()};
+$("ratio").onchange=()=>{St.snap();St.S.L.ratio=$("ratio").value;sel=null;up()};
 $("undo").onclick=()=>{St.undo();sel=null;draw()};$("redo").onclick=()=>{St.redo();sel=null;draw()};
 $("dup").onclick=()=>{const b=cur();if(!b)return;St.snap();const c=St.mk({...b,x:Math.min(b.x+3,90),y:Math.min(b.y+3,90)});B().push(c);sel=c.id;up()};
 $("del").onclick=()=>{const i=B().findIndex(b=>b.id==sel);if(i<0)return;St.snap();B().splice(i,1);sel=null;up()};
 $("front").onclick=()=>{const i=B().findIndex(b=>b.id==sel);if(i<0)return;St.snap();B().push(...B().splice(i,1));up()};
 $("back").onclick=()=>{const i=B().findIndex(b=>b.id==sel);if(i<0)return;St.snap();B().unshift(...B().splice(i,1));up()};
 const rs=()=>{const s=$("scList");s.innerHTML="";Object.keys(St.S.scenes).forEach(n=>{const o=document.createElement("option");o.textContent=n;s.appendChild(o)})};
-$("scSave").onclick=()=>{const n=St.safe($("scName").value);if(!n)return alert("सीन का नाम लिखिए");St.saveScene(n);rs();$("scList").value=n};
-$("scLoad").onclick=()=>{if(St.loadScene($("scList").value)){sel=null;$("ratio").value=St.S.L.ratio;draw()}};
+$("scSave").onclick=()=>{const n=St.safe($("scName").value);if(!n)return alert("सीन का नाम लिखिए");St.saveScene(n);rs();$("scList").value=n;draw()};
+$("scNew").onclick=()=>{if(!confirm("नई खाली सीन बनेगी (अभी वाली सीन Save नहीं की तो वो Undo से लौट सकती है)। ठीक है?"))return;St.newScene();sel=null;$("scName").value="";draw()};
+$("scLoad").onclick=()=>{if(St.loadScene($("scList").value)){sel=null;$("ratio").value=St.S.L.ratio;$("scName").value=St.S.L.name||"";draw()}};
 $("scDel").onclick=()=>{const n=$("scList").value;if(n&&confirm(n+" हटाएँ?")){St.delScene(n);rs()}};
 rs();draw();St.pubL();St.pubD();return draw}

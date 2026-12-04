@@ -14,6 +14,7 @@ export function pubD(){clearTimeout(t2);t2=setTimeout(()=>setData(P+"data",clean
 export async function load(){const v=await getData("smartOverlay/canvas");if(v&&v.layout){S.L=v.layout;S.L.layouts=S.L.layouts||{}}if(v&&v.data)S.D={...S.D,...v.data};if(v&&v.scenes)S.scenes=v.scenes}
 export const safe=n=>n.replace(/[.#$\/\[\]]/g,"-").trim();
 export const pubS=()=>setData(P+"scenes",clean(S.scenes)).catch(e=>alert("Firebase: "+e.message));
-export function saveScene(n){S.scenes[n]=clean(S.L);pubS()}
-export function loadScene(n){if(!S.scenes[n])return false;snap();S.L=clean(S.scenes[n]);S.L.layouts=S.L.layouts||{};pubL();return true}
+export function saveScene(n){S.L.name=n;S.scenes[n]=clean(S.L);pubS();pubL()}
+export function newScene(){snap();S.L={ratio:S.L.ratio||"16:9",init:1,mig:3,theme:"",bgOff:true,bgc:"transparent",layouts:{"16:9":[],"9:16":[]}};pubL()}
+export function loadScene(n){if(!S.scenes[n])return false;snap();S.L=clean(S.scenes[n]);S.L.layouts=S.L.layouts||{};S.L.name=n;S.L.init=1;pubL();return true}
 export function delScene(n){delete S.scenes[n];pubS()}

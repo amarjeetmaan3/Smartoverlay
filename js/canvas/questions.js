@@ -1,4 +1,4 @@
-import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck4";
+import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck5";
 const $=i=>document.getElementById(i)||document.createElement("i");let bank=JSON.parse(localStorage.sq||"[]"),qi=0;
 export function parse(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",",rows=[];let r=[],c="",q=false;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}

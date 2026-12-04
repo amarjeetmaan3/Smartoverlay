@@ -1,4 +1,4 @@
-import{buildScene,CK_CSS}from"./cricket.js?v=ck4";
+import{buildScene,CK_CSS}from"./cricket.js?v=ck5";
 const f2=n=>String(n).padStart(2,"0"),fmt=s=>f2(Math.floor(s/60))+":"+f2(s%60);
 const left=t=>t.running?Math.max(0,Math.ceil((t.endsAt-Date.now())/1000)):(t.left||0);
 let THEME="";const LET="ABCD",LBL={};
@@ -125,7 +125,7 @@ const cols=ok?["#facc15","#22c55e","#38bdf8","#f472b6","#fff"]:["#ef4444","#f973
 for(let i=0;i<(ok?28:12);i++){const a=Math.random()*6.283,r=25+Math.random()*30;h+='<i class="ckc" style="background:'+cols[i%cols.length]+';--dx:'+(Math.cos(a)*r).toFixed(1)+'cqw;--dy:'+(Math.sin(a)*r).toFixed(1)+'cqh;--r:'+Math.round(Math.random()*720-360)+'deg;animation-delay:'+(Math.random()*.15).toFixed(2)+'s"></i>'}
 fx.innerHTML=h;clearTimeout(root._ckT);root._ckT=setTimeout(()=>{fx.innerHTML=""},2700)}
 
-export function renderCanvas(root,L,d,ed,sel){css();THEME=L.theme||"";root.className="cv"+(ed?" ed":"");root.dataset.theme=L.bgOff?"none":L.theme||"classic";root.style.background=L.bgOff&&L.bgc?L.bgc:"";const M=root._m||(root._m=new Map()),cy=ed?0:+root.dataset.cy||0,seen=new Set(),R=L.ratio=="9:16"?9/16:16/9;const bs=Object.values((L.layouts||{})[L.ratio]||{}).filter(b=>ed||!b.hide);
+export function renderCanvas(root,L,d,ed,sel){css();THEME=L.theme||"";root.className="cv"+(ed?" ed":"");root.dataset.theme=L.bgOff?"none":L.theme||"classic";root.style.background=L.bgOff?(L.bgc||"transparent"):"";const M=root._m||(root._m=new Map()),cy=ed?0:+root.dataset.cy||0,seen=new Set(),R=L.ratio=="9:16"?9/16:16/9;const bs=Object.values((L.layouts||{})[L.ratio]||{}).filter(b=>ed||!b.hide);
 bs.forEach((b,i)=>{const t=txt(b,d),wide=b.bind=="question"&&b.w*R>b.h*2.2,sg=JSON.stringify({...b,x:0,y:0,w:0,h:0,zoom:0,px:0,py:0,rot:0})+"|"+t+"|"+(b.id===sel)+"|"+cy+"|"+wide;let r=M.get(b.id);if(!r||r.sg!==sg){const e=make(b,t,ed,sel,cy,d,wide,!r);if(r)r.e.replaceWith(e);r={e,sg};M.set(b.id,r)}const e=r.e,s=e.style;s.left=b.x+"%";s.top=b.y+"%";s.width=b.w+"%";s.height=b.h+"%";s.transform=b.rot?"rotate("+b.rot+"deg)":"";s.clipPath=hole(bs,i,b);const z=e.querySelector("img,canvas");if(z)z.style.transform=zt(b);if(b.bind=="question")paintOps(e,d);if(root.children[i]!==e)root.insertBefore(e,root.children[i]||null);seen.add(b.id)});
 M.forEach((r,id)=>{if(!seen.has(id)){r.e.remove();M.delete(id)}});
 root.style.clipPath=ed?"":camClip(bs);const fx=cricketLayers(root,L.theme=="cricket"&&!L.bgOff,(L.ratio=="9:16"?"p":"l")+(cy?"f":""));cricketBurst(root,fx,d);tick(root,d)}
