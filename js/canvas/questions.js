@@ -1,4 +1,4 @@
-import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck5";
+import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck6";
 const $=i=>document.getElementById(i)||document.createElement("i");let bank=JSON.parse(localStorage.sq||"[]"),qi=0;
 export function parse(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",",rows=[];let r=[],c="",q=false;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
@@ -59,7 +59,7 @@ $("chkE").onchange=()=>$("chkE").checked?showExp():hideExp();
 $("tStart").onclick=()=>{const t=D.timer||{};if(t.running)return;const n=t.left>0?t.left:secs();D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:t.left>0&&t.total?t.total:n};sync()};
 $("tPause").onclick=()=>{if((D.timer||{}).running){stopTimer();sync()}};
 $("tReset").onclick=()=>{D.timer={running:false,left:secs(),total:secs()};sync()};
-const S=D.score,mark=k=>{S[k]++;sync()};
+const S=D.score;try{if(!localStorage.sqWm0){if(S.wm===.25)S.wm=0;localStorage.sqWm0="1"}}catch(e){}const mark=k=>{S[k]++;sync()};
 $("sc").onclick=()=>mark("c");$("sw").onclick=()=>mark("w");$("ss").onclick=()=>mark("s");
 $("cm").onchange=()=>{S.cm=+$("cm").value;sync()};$("wm").onchange=()=>{S.wm=+$("wm").value;sync()};
 $("scReset").onclick=()=>{S.c=S.w=S.s=0;sync()};$("cm").value=S.cm;$("wm").value=S.wm;

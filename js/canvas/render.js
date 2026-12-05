@@ -1,4 +1,4 @@
-import{buildScene,CK_CSS}from"./cricket.js?v=ck5";
+import{buildScene,CK_CSS}from"./cricket.js?v=ck6";
 const f2=n=>String(n).padStart(2,"0"),fmt=s=>f2(Math.floor(s/60))+":"+f2(s%60);
 const left=t=>t.running?Math.max(0,Math.ceil((t.endsAt-Date.now())/1000)):(t.left||0);
 let THEME="";const LET="ABCD",LBL={};
@@ -19,7 +19,7 @@ case"answer":return q&&s.answer?q.answer||"":"";
 case"explanation":return q&&s.explanation?q.explanation||"":"";
 case"qno":return"Q "+(q?q.n:0)+" / "+(d.total||0);
 case"timer":return fmt(left(d.timer||{}));
-case"stats":return"Correct: "+c.c+"\nWrong: "+c.w+"\nSkipped: "+c.s+"\nScore: "+(c.c*c.cm-c.w*c.wm).toFixed(2);
+case"stats":return sfOf(b).map(k=>({c:"Correct: "+c.c,w:"Wrong: "+c.w,s:"Skipped: "+c.s,t:"Score: "+fmtS(c.c*c.cm-c.w*c.wm)})[k]).join("\n");
 case"camera":case"image":return"";default:return b.text||""}}
 const zt=b=>b.zoom>1||b.px||b.py?"translate("+(b.px||0)+"%,"+(b.py||0)+"%) scale("+(b.zoom||1)+")":"";
 const PJ="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/",docs={};let pl;
@@ -74,7 +74,7 @@ function css(){if(document.getElementById("cvcss"))return;const s=document.creat
 @keyframes opBad{0%,100%{transform:translateX(0)}20%{transform:translateX(-.4em)}40%{transform:translateX(.4em)}60%{transform:translateX(-.25em)}80%{transform:translateX(.25em)}}
 .st{width:100%;height:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:.35em}.sc{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:.3em;background:#ffffff14;padding:.2em}.sc b{font-size:1.9em;line-height:1;font-variant-numeric:tabular-nums}.sc small{font-size:.62em;letter-spacing:.12em;opacity:.85;margin-top:.25em}
 .sc.c b{color:#4ade80}.sc.w b{color:#f87171}.sc.s b{color:#fbbf24}
-.qn{width:100%;display:flex;align-items:center;justify-content:center;gap:.8em;flex-wrap:wrap}.qt{letter-spacing:.08em;font-weight:900}.qp{display:flex;gap:.22em;flex-wrap:wrap}.qp i{width:.55em;height:.55em;border-radius:50%;background:#ffffff40}.qp i.dn{background:#4ade80}.qp i.now{background:#facc15;box-shadow:0 0 .5em #facc15;transform:scale(1.3)}
+.qn{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em}.qt{letter-spacing:.08em;font-weight:900;white-space:nowrap}.qp{display:block;width:78%;height:.32em;border-radius:1em;background:#ffffff33;overflow:hidden}.qp i{display:block;height:100%;border-radius:1em;background:linear-gradient(90deg,#4ade80,#facc15)}
 .bx .tg{position:absolute;left:0;top:0;z-index:2;padding:.55cqmin 2.4cqmin .55cqmin 1.4cqmin;font:900 1.7cqmin/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:none;text-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 1.4cqmin) 100%,0 100%);white-space:nowrap;text-decoration:none}
 .bx .tg.live{animation:ckLive 1.2s steps(2) infinite}.bx .br{position:absolute;left:0;right:0;top:0;pointer-events:none}
 .bx.empty{background:none!important;border:none!important;box-shadow:none!important}.bx.empty .tg,.bx.empty .br{display:none}
@@ -91,16 +91,17 @@ function paintOps(e,d){const ops=e.querySelectorAll(".op");if(!ops.length)return
 ops.forEach(o=>{const i=+o.dataset.i;let c="op";if(rev)c+=i===ci?" ok":i===sel?" bad":" dim";else if(i===sel)c+=" sel";if(o.className!==c)o.className=c})}
 
 // स्कोरकार्ड: अलग-अलग खाने (CORRECT / WRONG / SKIPPED / SCORE)
-function statsEl(d){const c=d.score||{c:0,w:0,s:0,cm:1,wm:0},g=document.createElement("div");g.className="st";[["CORRECT",c.c,"c"],["WRONG",c.w,"w"],["SKIPPED",c.s,"s"],["SCORE",(c.c*c.cm-c.w*c.wm).toFixed(2),"t"]].forEach(([k,v,cl])=>{const x=document.createElement("div");x.className="sc "+cl;const n=document.createElement("b");n.textContent=v;const l=document.createElement("small");l.textContent=k;x.append(n,l);g.appendChild(x)});return g}
-// सवाल नंबर + प्रगति की बिंदियाँ
+const SFK={c:["CORRECT","c"],w:["WRONG","w"],s:["SKIPPED","s"],t:["SCORE","t"]},sfOf=b=>String((b&&b.sf)||"c,w,t").split(",").filter(k=>SFK[k]),fmtS=v=>String(+(+v).toFixed(2));
+function statsEl(d,b){const c=d.score||{c:0,w:0,s:0,cm:1,wm:0},ks=sfOf(b),val={c:c.c,w:c.w,s:c.s,t:fmtS(c.c*c.cm-c.w*c.wm)},g=document.createElement("div");g.className="st";g.style.gridTemplateColumns="repeat("+Math.max(1,ks.length)+",1fr)";ks.forEach(k=>{const x=document.createElement("div");x.className="sc "+SFK[k][1];const n=document.createElement("b");n.textContent=val[k];const l=document.createElement("small");l.textContent=SFK[k][0];x.append(n,l);g.appendChild(x)});return g}
+// सवाल नंबर + प्रगति पट्टी
 function qnoEl(d){const q=d.q,n=q?q.n:0,T=d.total||0,w=document.createElement("div");w.className="qn";const a=document.createElement("span");a.className="qt";a.textContent=q?"QUESTION "+n+" / "+T:(T?T+" QUESTIONS READY":"CRICKET QUIZ");w.appendChild(a);
-if(T&&T<=60){const p=document.createElement("span");p.className="qp";for(let i=1;i<=T;i++){const k=document.createElement("i");if(i<n)k.className="dn";else if(i==n)k.className="now";p.appendChild(k)}w.appendChild(p)}return w}
+if(T){const p=document.createElement("span"),k=document.createElement("i");p.className="qp";k.style.width=Math.min(100,n/T*100)+"%";p.appendChild(k);w.appendChild(p)}return w}
 function make(b,t,ed,sel,cy,d,wide,fresh){const e=document.createElement("div"),cam=b.bind=="camera",al=Math.round(b.bgOpacity*2.55).toString(16).padStart(2,"0"),c1=b.bg+al;e.className="bx"+(b.id===sel?" sel":"")+(cam?" cam":"")+(!ed&&!t&&b.eh?" empty":"")+(fresh&&!ed&&b.anim?" a-"+b.anim:"");e.dataset.id=b.id;if(LBL[b.bind])e.dataset.lbl=LBL[b.bind];if(b.hide)e.style.opacity=.3;Object.assign(e.style,{color:b.color,fontSize:b.fs+"cqw",background:cam&&!ed?"none":b.g2?"linear-gradient(135deg,"+c1+","+b.g2+al+")":c1,fontFamily:b.ff||"system-ui,sans-serif",fontWeight:b.fw||700,letterSpacing:(b.ls||0)+"em",textAlign:b.al||"center",justifyContent:{left:"flex-start",right:"flex-end"}[b.al]||"center",border:b.bw?b.bw+"px solid "+(b.bc||"#fff"):"none",borderRadius:(b.rad||0)+"cqw",boxShadow:b.sh?"0 0 "+b.sh+"px "+(b.shc||"#000000cc"):"none",alignItems:{top:"flex-start",bottom:"flex-end"}[b.va]||"center",padding:b.pad!=null?b.pad+"cqw":"",paddingTop:b.tag?"calc("+(b.pad!=null?b.pad:.65)+"cqw + 3.2cqmin)":"",lineHeight:b.lh||1.2,textTransform:b.tt||"none",textShadow:b.tsh>0?"0 1px "+b.tsh+"px #000,0 0 "+b.tsh*1.5+"px #0008":"none"});if(ed&&!t&&b.bind!="image"&&b.bind!="pdf")t="["+b.bind+"]";
 if(b.bind=="image"){const U=Object.values(b.urls||[]),Ls=U.length?U:[b.text||""],sc=(b.sec||5)*1000,k=Math.floor(Date.now()/sc)%Ls.length,i=new Image();i.src=Ls[k];i.style.cssText="width:100%;height:100%;pointer-events:none;object-fit:"+(b.fit||"contain");if(Ls.length>1){i._u=Ls;i._s=sc;i.dataset.sl=1;i.dataset.k=k}e.appendChild(i)}
 else if(b.bind=="pdf"){const c=document.createElement("canvas");c.style.cssText="width:100%;height:100%;object-fit:contain;pointer-events:none";e.appendChild(c);pdf(c,b.text,b.page||1)}
 else if(b.bind=="timer"){e.dataset.b="timer";e.textContent=t}
 else if(b.bind=="question"&&!b.dir&&d&&d.q&&(d.show||{}).question){e.dataset.b="question";e.appendChild(quizEl(d.q,wide))}
-else if(b.bind=="stats"&&!b.dir&&d){e.dataset.b="stats";e.appendChild(statsEl(d))}
+else if(b.bind=="stats"&&!b.dir&&d){e.dataset.b="stats";e.appendChild(statsEl(d,b))}
 else if(b.bind=="qno"&&!b.dir&&d){e.dataset.b="qno";e.appendChild(qnoEl(d))}
 else if(b.dir)e.appendChild(mq(b,t));else e.textContent=t;
 if(cy){const w=document.createElement("div");w.className="cw";w.style.cssText="display:flex;align-items:center;justify-content:center;flex:none;width:100%;height:"+100/cy+"%;transform:scaleY("+cy+")";while(e.firstChild)w.appendChild(e.firstChild);e.appendChild(w)}if(b.bar>0&&!cam){const z=document.createElement("s");z.className="br";z.style.cssText="height:"+b.bar+"cqmin;background:"+(b.barc||"#facc15");e.appendChild(z)}
@@ -115,7 +116,7 @@ function hole(bs,i,b){if(b.bind=="camera")return"none";const hs=[],p=(v,o,s)=>((
 // क्रिकेट थीम की परतें: पीछे स्टेडियम+खिलाड़ी (ckbg), सबसे ऊपर SIX/OUT धमाका (ckfx)। दोनों हमेशा बॉक्सों के बाद रहती हैं।
 function cricketLayers(root,on,o){let bg=root._ckbg,fx=root._ckfx;
 if(!on){if(bg){bg.remove();fx.remove();root._ckbg=root._ckfx=null;root._ckO=""}return null}
-if(!bg){bg=document.createElement("div");bg.className="ckbg";fx=document.createElement("div");fx.className="ckfx";root._ckbg=bg;root._ckfx=fx}
+if(!bg){bg=document.createElement("div");bg.className="ckbg";fx=document.createElement("div");fx.className="ckfx";root._ckbg=bg;root._ckfx=fx}fx.style.paddingTop=o.charAt(0)=="p"?"30%":"";
 if(root._ckO!==o){root._ckO=o;bg.innerHTML=buildScene(o[0],o.length>1)}
 if(root.lastElementChild!==fx||fx.previousElementSibling!==bg){root.appendChild(bg);root.appendChild(fx)}return fx}
 function cricketBurst(root,fx,d){const q=d.q,s=d.show||{},qk=q?q.n+"~"+q.question:"",key=qk+"|"+(s.answer?1:0),prev=root._ckKey;root._ckKey=key;

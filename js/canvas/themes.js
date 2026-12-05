@@ -12,9 +12,10 @@ const TAG={question:"QUESTION",answer:"ANSWER",explanation:"EXPLANATION",timer:"
 const GEO={
  "9:16":[{bind:"qno",x:0,y:0,w:100,h:6,fs:3.4},{bind:"question",x:0,y:6,w:100,h:34,fs:3.7},{bind:"answer",x:0,y:40,w:100,h:5,fs:2.8},{bind:"explanation",x:0,y:62,w:100,h:20,fs:2.5},{bind:"timer",x:0,y:83,w:30,h:17,fs:5},{bind:"stats",x:30,y:83,w:70,h:17,fs:2.2}],
  "16:9":[{bind:"qno",x:0,y:0,w:58,h:9,fs:1.9},{bind:"stats",x:58,y:0,w:42,h:9,fs:1.25},{bind:"question",x:0,y:9,w:100,h:38,fs:3.4},{bind:"answer",x:0,y:80,w:34,h:20,fs:2.8},{bind:"timer",x:34,y:84,w:20,h:16,fs:4.4},{bind:"explanation",x:58,y:78,w:42,h:22,fs:1.9}]};
+const CKP=[{bind:"qno",x:0,y:0,w:34,h:5.4,fs:2.2},{bind:"timer",x:34,y:0,w:26,h:5.4,fs:3.7},{bind:"stats",x:60,y:0,w:40,h:5.4,fs:1.45,sf:"c,w,t"},{bind:"question",x:0,y:6.6,w:100,h:35.4,fs:3.7},{bind:"answer",x:0,y:47.6,w:100,h:6,fs:3.1},{bind:"explanation",x:0,y:84.2,w:100,h:15.8,fs:2.4}];
 export function layout(id,ratio){
  const p=presets[id];if(!p)return[];
- return GEO[ratio==="9:16"?"9:16":"16:9"].map(b=>{const t=p.tag&&["question","answer","explanation"].includes(b.bind)&&TAG[b.bind];
+ return (id==="cricket"&&ratio==="9:16"?CKP:GEO[ratio==="9:16"?"9:16":"16:9"]).map(b=>{const t=p.tag&&["question","answer","explanation"].includes(b.bind)&&TAG[b.bind];
   return St.mk({...b,k:b.bind,fs:+(b.fs*p.fsx).toFixed(2),bg:p.panel,g2:p.g2,bgOpacity:p.bgo,color:b.bind==="timer"&&p.timer?p.timer:"#ffffff",fw:800,rad:0,bw:p.bw,bc:p.bc,sh:p.sh,shc:p.shc,tsh:p.tsh||0,anim:p.anim,eh:b.bind==="answer"||b.bind==="explanation"?1:0,tag:t||"",tagbg:b.bind==="qno"&&t?"#dc2626":p.tagbg||"#facc15",tagfg:b.bind==="qno"&&t?"#ffffff":p.tagfg||"#111827",bar:p.bar||0,barc:p.barc||"#facc15"})});
 }
 // किसी एक बॉक्स का मूल (थीम वाला) रूप: थीम में उसी k / bind का बॉक्स

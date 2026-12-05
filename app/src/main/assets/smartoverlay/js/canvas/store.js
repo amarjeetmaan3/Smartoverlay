@@ -1,7 +1,7 @@
 import{setData,getData}from"../firebase.js";
 const P="smartOverlay/canvas/";
 export const RATIO={"16:9":"16/9","9:16":"9/16"};
-export const S={scenes:{},L:{ratio:"16:9",layouts:{"16:9":[],"9:16":[]}},D:{q:null,total:0,show:{question:1,answer:0,explanation:0},timer:{left:0,running:false},score:{c:0,w:0,s:0,cm:1,wm:.25}}};
+export const S={scenes:{},L:{ratio:"16:9",layouts:{"16:9":[],"9:16":[]}},D:{q:null,total:0,show:{question:1,answer:0,explanation:0},timer:{left:0,running:false},score:{c:0,w:0,s:0,cm:1,wm:0}}};
 const H=[],R=[];let t1,t2;
 export const boxes=()=>S.L.layouts[S.L.ratio]||(S.L.layouts[S.L.ratio]=[]);
 export const mk=o=>({x:5,y:5,w:30,h:20,bind:"text",text:"Text",color:"#ffffff",bg:"#000000",bgOpacity:60,fs:3,dir:"",lock:false,hide:false,rot:0,zoom:1,px:0,py:0,ff:"",fw:700,ls:0,al:"center",bw:0,bc:"#ffffff",rad:0,sh:0,g2:"",fit:"contain",sec:5,urls:[],va:"center",pad:.65,lh:1.2,tt:"",tsh:0,tag:"",tagbg:"#facc15",tagfg:"#111827",bar:0,barc:"#facc15",shc:"#000000cc",anim:"",eh:0,k:"",...o,id:"b"+Math.random().toString(36).slice(2,8)});
