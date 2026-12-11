@@ -1,4 +1,4 @@
-import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck6";
+import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck6";import{listenData}from"../firebase.js";
 const $=i=>document.getElementById(i)||document.createElement("i");let bank=JSON.parse(localStorage.sq||"[]"),qi=0;
 export function parse(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",",rows=[];let r=[],c="",q=false;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
@@ -12,7 +12,7 @@ const f2=n=>String(n).padStart(2,"0"),fmt=s=>f2(Math.floor(s/60))+":"+f2(s%60);
 // Auto/Manual सेटिंग फ़ोन में याद रहती हैं
 const CFG=["secs","autoTimer","autoAns","autoExp","expDelay","autoNext","nextDelay"];
 
-export function startQuestions(redraw){const D=St.S.D;if(D.sel==null)D.sel=-1;
+export function startQuestions(redraw){const D=St.S.D;if(D.sel==null)D.sel=-1;if(D.touchControls==null)D.touchControls=false;
 let cfg={};try{cfg=JSON.parse(localStorage.sqCfg||"{}")}catch(e){}
 CFG.forEach(id=>{if(cfg[id]!=null)$(id).value=cfg[id];$(id).addEventListener("change",()=>{cfg[id]=$(id).value;localStorage.sqCfg=JSON.stringify(cfg)})});
 const auto=id=>$(id).value==="auto",num=(id,def)=>{const v=$(id).value;return v===""||isNaN(+v)?def:Math.max(0,+v)},secs=()=>Math.max(1,num("secs",30));
@@ -27,6 +27,7 @@ Object.assign(b.style,{background:bg,borderColor:bc,color:col})});
 $("liveQ").textContent=q?"Q "+q.n+" / "+bank.length:bank.length?bank.length+" सवाल तैयार":"कोई सवाल नहीं";$("startQuiz").textContent=q?"⟲ Quiz दोबारा शुरू (Q1)":"▶ Quiz शुरू करें";
 $("revealBtn").textContent=rev?"🙈 Answer छुपाएँ":"✅ Answer दिखाएँ";
 const e=$("expBtn");e.disabled=!hasExp();e.style.opacity=hasExp()?1:.45;e.textContent=D.show.explanation?"🙈 Explanation छुपाएँ":"📖 Explanation दिखाएँ"};
+$("touchSelectToggle").checked=!!D.touchControls; $("touchSelectToggle").onchange=()=>{D.touchControls=$("touchSelectToggle").checked;sync()};
 const sync=()=>{["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
 $("qinfo").textContent=!bank.length?"कोई सवाल नहीं":D.q?"सवाल: "+(qi+1)+" / "+bank.length:bank.length+" सवाल लोड — ▶ Quiz शुरू करें दबाएँ";D.total=bank.length;paint();St.pubD();redraw()};
 const startTimer=n=>{D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:n}};
@@ -65,4 +66,5 @@ $("cm").onchange=()=>{S.cm=+$("cm").value;sync()};$("wm").onchange=()=>{S.wm=+$(
 $("scReset").onclick=()=>{S.c=S.w=S.s=0;sync()};$("cm").value=S.cm;$("wm").value=S.wm;
 setInterval(()=>{const t=D.timer;$("liveT").textContent=fmt(left());$("liveT").style.color=t&&t.running&&left()<=5?"#f87171":"";
 if(t&&t.running&&Date.now()>=t.endsAt){t.running=false;t.left=0;if(auto("autoAns"))reveal();else sync()}},250);
+listenData("smartOverlay/canvas",x=>{if(x&&x.data&&x.data.sel!=null&&x.data.sel!==D.sel){D.sel=x.data.sel;paint()}});
 if(D.q){const k=bank.findIndex(q=>q.n===D.q.n&&q.question===D.q.question);if(k>=0)qi=k}sync()}
