@@ -22,7 +22,7 @@ html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden
 <body><div id="theme-bg" data-theme="classic"></div><div id="cv"></div>
 <script>(function(){var q=location.search,m=q.match(/bg=([0-9a-fA-F]{6})/),c=m?"#"+m[1]:(q.indexOf("preview")>-1?"#1b2430":"");if(c)document.documentElement.style.background=document.body.style.background=c})()</script>
 <script type="module">
-import{listenData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js?v=ck6";
+import{listenData,updateData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js?v=ck6";
 const cv=document.getElementById("cv"),bg=document.getElementById("theme-bg"),RT={"16:9":16/9,"9:16":9/16};let v={},inf=null;
 if(location.search.includes("info")){inf=document.createElement("div");inf.style.cssText="position:fixed;left:4px;top:4px;z-index:9;color:#0f0;background:#000a;font:12px monospace;padding:2px 4px";document.body.appendChild(inf)}
 let comp=false;
@@ -32,5 +32,6 @@ Object.assign(cv.style,{width:w+"px",height:h+"px",left:(W-w)/2+"px",top:(H-h)/2
 if(inf)inf.textContent="window "+W+"x"+H+" | frame "+Math.round(w)+"x"+Math.round(h)+" | "+(L.ratio||"16:9")+(comp?" | stretch-fix ON":"")}
 const draw=()=>{const L=v.layout||{ratio:"16:9",layouts:{}};fit();bg.dataset.theme=L.bgOff?"none":L.theme||"classic";bg.style.background=L.bgOff&&L.bgc?L.bgc:"";const slots=Object.values((L.layouts||{})[L.ratio]||{});const hasCamera=slots.some(b=>b.bind==="camera"&&!b.hide&&b.w>0&&b.h>0);bg.style.display=hasCamera||(L.bgOff&&(!L.bgc||L.bgc==="transparent"))?"none":"";renderCanvas(cv,L,v.data||{})};
 listenData("smartOverlay/canvas",x=>{v=x||{};draw()});
+cv.addEventListener("pointerup",e=>{if(!(v.data||{}).touchControls)return;const op=e.target.closest&&e.target.closest(".op");if(!op)return;const i=Number(op.dataset.i);if(!Number.isInteger(i)||i<0||i>3)return;e.preventDefault();v.data={...(v.data||{}),sel:i};draw();updateData("smartOverlay/canvas/data",{sel:i}).catch(console.error)});
 addEventListener("resize",draw);fit();setInterval(()=>tick(cv,v.data||{}),250);
 </script></body></html>
