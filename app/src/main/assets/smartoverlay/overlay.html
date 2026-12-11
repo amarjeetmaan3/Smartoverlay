@@ -33,5 +33,18 @@ if(inf)inf.textContent="window "+W+"x"+H+" | frame "+Math.round(w)+"x"+Math.roun
 const draw=()=>{const L=v.layout||{ratio:"16:9",layouts:{}};fit();bg.dataset.theme=L.bgOff?"none":L.theme||"classic";bg.style.background=L.bgOff&&L.bgc?L.bgc:"";const slots=Object.values((L.layouts||{})[L.ratio]||{});const hasCamera=slots.some(b=>b.bind==="camera"&&!b.hide&&b.w>0&&b.h>0);bg.style.display=hasCamera||(L.bgOff&&(!L.bgc||L.bgc==="transparent"))?"none":"";renderCanvas(cv,L,v.data||{})};
 listenData("smartOverlay/canvas",x=>{v=x||{};draw()});
 cv.addEventListener("pointerup",e=>{const d=v.data||{},s=d.show||{};if(!d.touchControls||!s.question||s.answer)return;const op=e.target.closest&&e.target.closest(".op");if(!op||!cv.contains(op))return;const i=Number(op.dataset.i);if(!Number.isInteger(i)||i<0||i>3)return;e.preventDefault();e.stopPropagation();v.data={...d,sel:i};draw();updateData("smartOverlay/canvas/data",{sel:i}).catch(console.error)});
+// Fallback quiz engine: कंट्रोलर रुका/बैकग्राउंड में हो तो overlay खुद अगला कदम चलाता है (Answer → Explanation → अगला सवाल)
+let bank=[];listenData("smartOverlay/canvas/bank",b=>{bank=b?(Array.isArray(b)?b:Object.values(b)):[]});
+const GRACE=2500,apply=p=>{const d=v.data||{},nd={...d,...p,rev:(d.rev||0)+1};v.data=nd;draw();updateData("smartOverlay/canvas/data",{...p,rev:nd.rev}).catch(console.error)};
+const eng=()=>{const d=v.data||{},c=d.cfg,now=Date.now();if(!c||!d.q||!bank.length)return;const i=bank.findIndex(q=>q.n===d.q.n&&q.question===d.q.question);if(i<0)return;
+const last=i>=bank.length-1,sh=d.show||{},hasE=!!String(d.q.explanation||"").trim(),nx=()=>c.autoNext==="auto"&&!last?{k:"next",at:now+(+c.nextDelay||0)*1000}:null;
+const t=d.timer;
+if(t&&t.running&&now>t.endsAt+GRACE){if(c.autoAns!=="auto")return;
+const act=hasE&&!sh.explanation&&c.autoExp==="auto"?{k:"exp",at:now+(+c.expDelay||0)*1000}:(hasE&&!sh.explanation?null:nx());
+return apply({timer:{running:false,left:0,total:t.total||c.secs||30},show:{...sh,answer:1},act})}
+const a=d.act;if(!a||!a.at||now<=a.at+GRACE)return;
+if(a.k==="exp"){apply({show:{...sh,explanation:1},act:nx()})}
+else if(a.k==="next"&&!last){const s=Math.max(1,+c.secs||30);apply({q:bank[i+1],sel:-1,show:{question:1,answer:0,explanation:0},timer:c.autoTimer==="auto"?{running:true,endsAt:now+s*1000,left:0,total:s}:{running:false,left:s,total:s},act:null})}};
+setInterval(eng,500);
 addEventListener("resize",draw);fit();setInterval(()=>tick(cv,v.data||{}),250);
 </script></body></html>

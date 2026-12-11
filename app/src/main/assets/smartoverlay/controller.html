@@ -120,7 +120,7 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <nav id="tabs"><button data-t="box" class="on"><i>🧩</i>Scenes/Boxes</button><button data-t="theme"><i>🎨</i>Themes</button><button data-t="quiz"><i>🏏</i>Quiz</button><button data-t="more"><i>🔗</i>Link</button></nav>
 </div>
 <script type="module">
-import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck6";import{startEditor}from"./js/canvas/editor.js?v=ck6";import{startQuestions}from"./js/canvas/questions.js?v=ck9";import{installThemes}from"./js/canvas/themes.js?v=ck6";
+import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck6";import{startEditor}from"./js/canvas/editor.js?v=ck6";import{startQuestions}from"./js/canvas/questions.js?v=ck10";import{installThemes}from"./js/canvas/themes.js?v=ck6";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
 const tabs=[...document.querySelectorAll("#tabs button")],pan=document.getElementById("panel");
