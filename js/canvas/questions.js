@@ -28,7 +28,7 @@ $("liveQ").textContent=q?"Q "+q.n+" / "+bank.length:bank.length?bank.length+" �
 $("revealBtn").textContent=rev?"🙈 Answer छुपाएँ":"✅ Answer दिखाएँ";
 const e=$("expBtn");e.disabled=!hasExp();e.style.opacity=hasExp()?1:.45;e.textContent=D.show.explanation?"🙈 Explanation छुपाएँ":"📖 Explanation दिखाएँ"};
 const touchState=()=>{const e=$("touchSelectState");e.textContent=D.touchControls?"ON":"OFF";e.style.color=D.touchControls?"#4ade80":"#f87171"};$("touchSelectToggle").checked=D.touchControls;touchState();
-const sync=()=>{["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
+let lastLocal=0;const sync=()=>{lastLocal=Date.now();["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
 $("qinfo").textContent=!bank.length?"कोई सवाल नहीं":D.q?"सवाल: "+(qi+1)+" / "+bank.length:bank.length+" सवाल लोड — ▶ Quiz शुरू करें दबाएँ";D.total=bank.length;paint();St.pubD();redraw()};
 $("touchSelectToggle").onchange=()=>{D.touchControls=!!$("touchSelectToggle").checked;touchState();sync()};
 const startTimer=n=>{D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:n}};
@@ -67,5 +67,6 @@ $("cm").onchange=()=>{S.cm=+$("cm").value;sync()};$("wm").onchange=()=>{S.wm=+$(
 $("scReset").onclick=()=>{S.c=S.w=S.s=0;sync()};$("cm").value=S.cm;$("wm").value=S.wm;
 setInterval(()=>{const t=D.timer;$("liveT").textContent=fmt(left());$("liveT").style.color=t&&t.running&&left()<=5?"#f87171":"";
 if(t&&t.running&&Date.now()>=t.endsAt){t.running=false;t.left=0;if(auto("autoAns"))reveal();else sync()}},250);
-listenData("smartOverlay/canvas",x=>{if(x&&x.data&&x.data.sel!=null&&x.data.sel!==D.sel){D.sel=x.data.sel;paint()}});
+// ओवरले से आया टच-चुनाव: सिर्फ़ तब लो जब वही सवाल चल रहा हो, answer खुला न हो और कंट्रोलर ने अभी-अभी खुद कुछ न बदला हो (पुराना snapshot चुनाव को लौटा न दे)
+listenData("smartOverlay/canvas",x=>{const d=x&&x.data;if(!d||d.sel==null||d.sel===D.sel||!D.touchControls||D.show.answer||Date.now()-lastLocal<400)return;if(!D.q||!d.q||d.q.n!==D.q.n||d.q.question!==D.q.question)return;D.sel=d.sel;sync()});
 if(D.q){const k=bank.findIndex(q=>q.n===D.q.n&&q.question===D.q.question);if(k>=0)qi=k}sync()}

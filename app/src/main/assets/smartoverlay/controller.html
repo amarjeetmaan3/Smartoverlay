@@ -30,7 +30,7 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 #err{display:none;white-space:pre-wrap;background:#2a1010;color:#fff;border:1px solid #f44;padding:8px;border-radius:8px;font-size:12px;margin:0}
 #insp{display:none}
 @media(min-width:900px){#panel{max-width:760px;width:100%;margin:0 auto}}
-</style>
+ .touchSwitchRow{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;background:#0f1a28;border:1px solid var(--ln);border-radius:12px;font-weight:700}.touchSwitchRow>span{flex:1}.touchSwitchRow>b{min-width:34px;text-align:right;color:#f87171;font-size:12px}.touchSwitch{position:relative;display:inline-block;width:48px;height:26px;flex:none}.touchSwitch input{opacity:0;width:0;height:0;position:absolute}.touchSlider{position:absolute;inset:0;cursor:pointer;background:#475569;border-radius:20px;transition:.2s}.touchSlider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.touchSwitch input:checked+.touchSlider{background:#16a34a}.touchSwitch input:checked+.touchSlider:before{transform:translateX(22px)}.touchSwitch input:focus-visible+.touchSlider{outline:2px solid #38bdf8;outline-offset:2px}</style>
 </head>
 <body>
 <pre id="err" style="display:none;white-space:pre-wrap;background:#2a1010;color:#fff;border:1px solid #f44;padding:8px;border-radius:8px;font-size:12px"></pre>
@@ -49,7 +49,7 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <div class="row" style="justify-content:center"><b id="liveT" style="font-size:30px;min-width:100px;text-align:center">00:30</b><button id="tStart">▶ Start</button><button id="tPause">⏸ Pause</button><button id="tReset">⟲ Reset</button></div>
 <div class="opg"><button class="opb" id="opA">A</button><button class="opb" id="opB">B</button><button class="opb" id="opC">C</button><button class="opb" id="opD">D</button></div>
 <div class="row"><button id="revealBtn" class="ok" style="flex:1">✅ Answer दिखाएँ</button><button id="expBtn" class="pri" style="flex:1">📖 Explanation दिखाएँ</button></div>
-<small>ऑप्शन दबाओ → ओवरले में पीला। Answer दिखाने पर सही हरा, गलत लाल।</small></div>
+<div class="touchSwitchRow"><span>Overlay Touch Selection</span><label class="touchSwitch"><input type="checkbox" id="touchSelectToggle"><span class="touchSlider"></span></label><b id="touchSelectState">OFF</b></div></div>
 <div class="sec"><h3>📊 Score</h3><div class="row"><button id="sc" class="ok">✓ Correct</button><button id="sw" class="warn">✕ Wrong</button><button id="ss">Skip</button><button id="scReset">Reset</button></div>
 <div class="g w2"><label class="f"><span>सही के नंबर +</span><input type="number" id="cm" step="0.25"></label><label class="f"><span>गलत के नंबर −</span><input type="number" id="wm" step="0.25"></label></div></div>
 <details><summary>⚙️ Auto / Manual सेटिंग</summary><div class="in">
@@ -120,7 +120,7 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <nav id="tabs"><button data-t="box" class="on"><i>🧩</i>Scenes/Boxes</button><button data-t="theme"><i>🎨</i>Themes</button><button data-t="quiz"><i>🏏</i>Quiz</button><button data-t="more"><i>🔗</i>Link</button></nav>
 </div>
 <script type="module">
-import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck6";import{startEditor}from"./js/canvas/editor.js?v=ck6";import{startQuestions}from"./js/canvas/questions.js?v=ck6";import{installThemes}from"./js/canvas/themes.js?v=ck6";
+import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck6";import{startEditor}from"./js/canvas/editor.js?v=ck6";import{startQuestions}from"./js/canvas/questions.js?v=ck9";import{installThemes}from"./js/canvas/themes.js?v=ck6";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
 const tabs=[...document.querySelectorAll("#tabs button")],pan=document.getElementById("panel");

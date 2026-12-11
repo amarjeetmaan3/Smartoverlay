@@ -1,4 +1,4 @@
-import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck6";
+import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck6";import{listenData}from"../firebase.js";
 const $=i=>document.getElementById(i)||document.createElement("i");let bank=JSON.parse(localStorage.sq||"[]"),qi=0;
 export function parse(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",",rows=[];let r=[],c="",q=false;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
@@ -12,7 +12,7 @@ const f2=n=>String(n).padStart(2,"0"),fmt=s=>f2(Math.floor(s/60))+":"+f2(s%60);
 // Auto/Manual सेटिंग फ़ोन में याद रहती हैं
 const CFG=["secs","autoTimer","autoAns","autoExp","expDelay","autoNext","nextDelay"];
 
-export function startQuestions(redraw){const D=St.S.D;if(D.sel==null)D.sel=-1;
+export function startQuestions(redraw){const D=St.S.D;if(D.sel==null)D.sel=-1;D.touchControls=!!D.touchControls;
 let cfg={};try{cfg=JSON.parse(localStorage.sqCfg||"{}")}catch(e){}
 CFG.forEach(id=>{if(cfg[id]!=null)$(id).value=cfg[id];$(id).addEventListener("change",()=>{cfg[id]=$(id).value;localStorage.sqCfg=JSON.stringify(cfg)})});
 const auto=id=>$(id).value==="auto",num=(id,def)=>{const v=$(id).value;return v===""||isNaN(+v)?def:Math.max(0,+v)},secs=()=>Math.max(1,num("secs",30));
@@ -27,8 +27,10 @@ Object.assign(b.style,{background:bg,borderColor:bc,color:col})});
 $("liveQ").textContent=q?"Q "+q.n+" / "+bank.length:bank.length?bank.length+" सवाल तैयार":"कोई सवाल नहीं";$("startQuiz").textContent=q?"⟲ Quiz दोबारा शुरू (Q1)":"▶ Quiz शुरू करें";
 $("revealBtn").textContent=rev?"🙈 Answer छुपाएँ":"✅ Answer दिखाएँ";
 const e=$("expBtn");e.disabled=!hasExp();e.style.opacity=hasExp()?1:.45;e.textContent=D.show.explanation?"🙈 Explanation छुपाएँ":"📖 Explanation दिखाएँ"};
-const sync=()=>{["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
+const touchState=()=>{const e=$("touchSelectState");e.textContent=D.touchControls?"ON":"OFF";e.style.color=D.touchControls?"#4ade80":"#f87171"};$("touchSelectToggle").checked=D.touchControls;touchState();
+let lastLocal=0;const sync=()=>{lastLocal=Date.now();["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
 $("qinfo").textContent=!bank.length?"कोई सवाल नहीं":D.q?"सवाल: "+(qi+1)+" / "+bank.length:bank.length+" सवाल लोड — ▶ Quiz शुरू करें दबाएँ";D.total=bank.length;paint();St.pubD();redraw()};
+$("touchSelectToggle").onchange=()=>{D.touchControls=!!$("touchSelectToggle").checked;touchState();sync()};
 const startTimer=n=>{D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:n}};
 const stopTimer=()=>{const t=D.timer||{};if(t.running){D.timer={running:false,left:left(),total:t.total||secs()}}};
 // अगला सवाल Auto हो तो (आखिरी सवाल पर रुक जाता है)
@@ -65,4 +67,6 @@ $("cm").onchange=()=>{S.cm=+$("cm").value;sync()};$("wm").onchange=()=>{S.wm=+$(
 $("scReset").onclick=()=>{S.c=S.w=S.s=0;sync()};$("cm").value=S.cm;$("wm").value=S.wm;
 setInterval(()=>{const t=D.timer;$("liveT").textContent=fmt(left());$("liveT").style.color=t&&t.running&&left()<=5?"#f87171":"";
 if(t&&t.running&&Date.now()>=t.endsAt){t.running=false;t.left=0;if(auto("autoAns"))reveal();else sync()}},250);
+// ओवरले से आया टच-चुनाव: सिर्फ़ तब लो जब वही सवाल चल रहा हो, answer खुला न हो और कंट्रोलर ने अभी-अभी खुद कुछ न बदला हो (पुराना snapshot चुनाव को लौटा न दे)
+listenData("smartOverlay/canvas",x=>{const d=x&&x.data;if(!d||d.sel==null||d.sel===D.sel||!D.touchControls||D.show.answer||Date.now()-lastLocal<400)return;if(!D.q||!d.q||d.q.n!==D.q.n||d.q.question!==D.q.question)return;D.sel=d.sel;sync()});
 if(D.q){const k=bank.findIndex(q=>q.n===D.q.n&&q.question===D.q.question);if(k>=0)qi=k}sync()}
