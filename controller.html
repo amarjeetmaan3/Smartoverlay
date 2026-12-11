@@ -49,7 +49,7 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <div class="row" style="justify-content:center"><b id="liveT" style="font-size:30px;min-width:100px;text-align:center">00:30</b><button id="tStart">▶ Start</button><button id="tPause">⏸ Pause</button><button id="tReset">⟲ Reset</button></div>
 <div class="opg"><button class="opb" id="opA">A</button><button class="opb" id="opB">B</button><button class="opb" id="opC">C</button><button class="opb" id="opD">D</button></div>
 <div class="row"><button id="revealBtn" class="ok" style="flex:1">✅ Answer दिखाएँ</button><button id="expBtn" class="pri" style="flex:1">📖 Explanation दिखाएँ</button></div>
-<small>ऑप्शन दबाओ → ओवरले में पीला। Answer दिखाने पर सही हरा, गलत लाल।</small></div>
+<label class="ck" style="margin-top:8px"><input type="checkbox" id="touchSelectToggle"> Overlay पर A/B/C/D टच करके Select करें</label><small>ON करने पर Overlay के विकल्प टच से Select होंगे। Answer अपने मौजूदा Timer के अनुसार ही Reveal होगा।</small></div>
 <div class="sec"><h3>📊 Score</h3><div class="row"><button id="sc" class="ok">✓ Correct</button><button id="sw" class="warn">✕ Wrong</button><button id="ss">Skip</button><button id="scReset">Reset</button></div>
 <div class="g w2"><label class="f"><span>सही के नंबर +</span><input type="number" id="cm" step="0.25"></label><label class="f"><span>गलत के नंबर −</span><input type="number" id="wm" step="0.25"></label></div></div>
 <details><summary>⚙️ Auto / Manual सेटिंग</summary><div class="in">
@@ -120,7 +120,7 @@ small,.mu{color:var(--mu)}.hint{background:#0f1a28;border:1px dashed var(--ln);b
 <nav id="tabs"><button data-t="box" class="on"><i>🧩</i>Scenes/Boxes</button><button data-t="theme"><i>🎨</i>Themes</button><button data-t="quiz"><i>🏏</i>Quiz</button><button data-t="more"><i>🔗</i>Link</button></nav>
 </div>
 <script type="module">
-import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck6";import{startEditor}from"./js/canvas/editor.js?v=ck6";import{startQuestions}from"./js/canvas/questions.js?v=ck6";import{installThemes}from"./js/canvas/themes.js?v=ck6";
+import*as St from"./js/canvas/store.js";import{tick}from"./js/canvas/render.js?v=ck6";import{startEditor}from"./js/canvas/editor.js?v=ck6";import{startQuestions}from"./js/canvas/questions.js?v=ck7";import{installThemes}from"./js/canvas/themes.js?v=ck6";
 document.getElementById("lnk").textContent=location.href.replace(/controller\.html.*/,"overlay.html");
 try{await St.load()}catch(e){alert("Firebase लोड एरर: "+e.message)}
 const tabs=[...document.querySelectorAll("#tabs button")],pan=document.getElementById("panel");
