@@ -27,9 +27,10 @@ Object.assign(b.style,{background:bg,borderColor:bc,color:col})});
 $("liveQ").textContent=q?"Q "+q.n+" / "+bank.length:bank.length?bank.length+" सवाल तैयार":"कोई सवाल नहीं";$("startQuiz").textContent=q?"⟲ Quiz दोबारा शुरू (Q1)":"▶ Quiz शुरू करें";
 $("revealBtn").textContent=rev?"🙈 Answer छुपाएँ":"✅ Answer दिखाएँ";
 const e=$("expBtn");e.disabled=!hasExp();e.style.opacity=hasExp()?1:.45;e.textContent=D.show.explanation?"🙈 Explanation छुपाएँ":"📖 Explanation दिखाएँ"};
-$("touchSelectToggle").checked=!!D.touchControls; $("touchSelectToggle").onchange=()=>{D.touchControls=$("touchSelectToggle").checked;sync()};
+$("touchSelectToggle").checked=!!D.touchControls;
 const sync=()=>{["Q:question","A:answer","E:explanation"].forEach(p=>{const[i,k]=p.split(":");$("chk"+i).checked=!!D.show[k]});
 $("qinfo").textContent=!bank.length?"कोई सवाल नहीं":D.q?"सवाल: "+(qi+1)+" / "+bank.length:bank.length+" सवाल लोड — ▶ Quiz शुरू करें दबाएँ";D.total=bank.length;paint();St.pubD();redraw()};
+$("touchSelectToggle").onchange=()=>{D.touchControls=$("touchSelectToggle").checked;sync()};
 const startTimer=n=>{D.timer={running:true,endsAt:Date.now()+n*1000,left:0,total:n}};
 const stopTimer=()=>{const t=D.timer||{};if(t.running){D.timer={running:false,left:left(),total:t.total||secs()}}};
 // अगला सवाल Auto हो तो (आखिरी सवाल पर रुक जाता है)
