@@ -35,8 +35,8 @@ listenData("smartOverlay/canvas",x=>{v=x||{};draw()});
 cv.addEventListener("pointerup",e=>{const d=v.data||{},s=d.show||{};if(!d.touchControls||!s.question||s.answer)return;const op=e.target.closest&&e.target.closest(".op");if(!op||!cv.contains(op))return;const i=Number(op.dataset.i);if(!Number.isInteger(i)||i<0||i>3)return;e.preventDefault();e.stopPropagation();v.data={...d,sel:i};draw();updateData("smartOverlay/canvas/data",{sel:i}).catch(console.error)});
 // Fallback quiz engine: कंट्रोलर रुका/बैकग्राउंड में हो तो overlay खुद अगला कदम चलाता है (Answer → Explanation → अगला सवाल)
 let bank=[];listenData("smartOverlay/canvas/bank",b=>{bank=b?(Array.isArray(b)?b:Object.values(b)):[]});
-const GRACE=2500,apply=p=>{const d=v.data||{},nd={...d,...p,rev:(d.rev||0)+1};v.data=nd;draw();updateData("smartOverlay/canvas/data",{...p,rev:nd.rev}).catch(console.error)};
-const eng=()=>{const d=v.data||{},c=d.cfg,now=Date.now();if(!c||!d.q||!bank.length)return;const i=bank.findIndex(q=>q.n===d.q.n&&q.question===d.q.question);if(i<0)return;
+const GRACE=2500,apply=p=>{const d=v.data||{},nd={...d,...p,rev:(d.rev||0)+1,by:"o"};v.data=nd;draw();updateData("smartOverlay/canvas/data",{...p,rev:nd.rev,by:"o"}).catch(console.error)};
+const eng=()=>{const d=v.data||{},c=d.cfg,now=Date.now();if(!c||!d.q||!bank.length||d.paused)return;const i=bank.findIndex(q=>q.n===d.q.n&&q.question===d.q.question);if(i<0)return;
 const last=i>=bank.length-1,sh=d.show||{},hasE=!!String(d.q.explanation||"").trim(),nx=()=>c.autoNext==="auto"&&!last?{k:"next",at:now+(+c.nextDelay||0)*1000}:null;
 const t=d.timer;
 if(t&&t.running&&now>t.endsAt+GRACE){if(c.autoAns!=="auto")return;
@@ -46,6 +46,17 @@ const a=d.act;if(!a||!a.at||now<=a.at+GRACE)return;
 if(a.k==="exp"){apply({show:{...sh,explanation:1},act:nx()})}
 else if(a.k==="next"&&!last){const s=Math.max(1,+c.secs||30);apply({q:bank[i+1],sel:-1,show:{question:1,answer:0,explanation:0},timer:c.autoTimer==="auto"?{running:true,endsAt:now+s*1000,left:0,total:s}:{running:false,left:s,total:s},act:null})}};
 setInterval(eng,500);
+// ▶ / ⏸ : ओवरले के बाएँ-नीचे दो छोटे गोल बटन (सिर्फ़ Overlay Touch ON हो तब दिखते हैं)
+{const st=document.createElement("style");st.textContent="#pp{position:fixed;z-index:80;display:none;gap:10px;touch-action:manipulation}#pp b{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#000a;border:1px solid #fff6;cursor:pointer;-webkit-tap-highlight-color:transparent}#pp b.on{background:#16a34add;border-color:#fff}#pp svg{width:10px;height:10px;fill:#fff;pointer-events:none}";document.head.appendChild(st);
+const pp=document.createElement("div");pp.id="pp";pp.innerHTML='<b id="ppPlay"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></b><b id="ppPause"><svg viewBox="0 0 10 10"><path d="M2 1h2.2v8H2zM5.8 1H8v8H5.8z"/></svg></b>';document.body.appendChild(pp);
+const startQ=(i,c,now)=>{const s=Math.max(1,+c.secs||30);return{q:bank[i],sel:-1,show:{question:1,answer:0,explanation:0},timer:c.autoTimer==="auto"?{running:true,endsAt:now+s*1000,left:0,total:s}:{running:false,left:s,total:s},act:null,paused:0,actLeft:null,actK:null}};
+const play=()=>{const d=v.data||{},c=d.cfg||{},now=Date.now();if(!bank.length)return;
+if(!d.q){apply(startQ(0,c,now));return}
+if(d.paused){const p={paused:0,actLeft:null,actK:null},t=d.timer;if(t&&!t.running&&t.left>0&&!(d.show&&d.show.answer))p.timer={running:true,endsAt:now+t.left*1000,left:0,total:t.total||t.left};if(d.actLeft!=null&&d.actK)p.act={k:d.actK,at:now+d.actLeft};apply(p);return}
+const i=bank.findIndex(q=>q.n===d.q.n&&q.question===d.q.question);if(d.show&&d.show.answer&&!d.act&&i>=0&&i<bank.length-1)apply(startQ(i+1,c,now))};
+const pause=()=>{const d=v.data||{},now=Date.now();if(!d.q||d.paused)return;const p={paused:1},t=d.timer;if(t&&t.running)p.timer={running:false,left:Math.max(1,Math.ceil((t.endsAt-now)/1000)),total:t.total};if(d.act&&d.act.at){p.actLeft=Math.max(0,d.act.at-now);p.actK=d.act.k;p.act=null}apply(p)};
+const hit=(id,f)=>document.getElementById(id).addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();f()});hit("ppPlay",play);hit("ppPause",pause);
+const place=()=>{const d=v.data||{};pp.style.display=d.touchControls?"flex":"none";const r=cv.getBoundingClientRect();pp.style.left=Math.round(r.left+8)+"px";pp.style.bottom=Math.max(8,Math.round(innerHeight-r.bottom+8))+"px";document.getElementById("ppPlay").classList.toggle("on",!!d.q&&!d.paused);document.getElementById("ppPause").classList.toggle("on",!!d.paused)};setInterval(place,400)}
 // हल्का मोड: ?lite=1 जबरन चालू, ?lite=0 बंद; वरना फ़्रेम-रेट धीमा दिखे तो अपने-आप चालू
 {const q=new URLSearchParams(location.search).get("lite"),set=on=>{on?cv.dataset.lite="1":delete cv.dataset.lite};
 if(q==="1")set(true);else if(q!=="0"){let n=0,t0=0,slow=0;const f=t=>{if(!t0)t0=t;n++;if(t-t0>=3000){const fps=n*1000/(t-t0);if(document.visibilityState==="visible"&&fps<42)slow++;else slow=0;if(slow>=2)set(true);n=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)}}
