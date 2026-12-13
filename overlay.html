@@ -22,7 +22,7 @@ html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden
 <body><div id="theme-bg" data-theme="classic"></div><div id="cv"></div>
 <script>(function(){var q=location.search,m=q.match(/bg=([0-9a-fA-F]{6})/),c=m?"#"+m[1]:(q.indexOf("preview")>-1?"#1b2430":"");if(c)document.documentElement.style.background=document.body.style.background=c})()</script>
 <script type="module">
-import{listenData,updateData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js?v=ck7";
+import{listenData,updateData,setData}from"./js/firebase.js";import{parse,readFile}from"./js/canvas/qparse.js?v=ck1";import{renderCanvas,tick}from"./js/canvas/render.js?v=ck7";
 const cv=document.getElementById("cv"),bg=document.getElementById("theme-bg"),RT={"16:9":16/9,"9:16":9/16};let v={},inf=null;
 if(location.search.includes("info")){inf=document.createElement("div");inf.style.cssText="position:fixed;left:4px;top:4px;z-index:9;color:#0f0;background:#000a;font:12px monospace;padding:2px 4px";document.body.appendChild(inf)}
 let comp=false;
@@ -48,7 +48,7 @@ else if(a.k==="next"&&!last){const s=Math.max(1,+c.secs||30);apply({q:bank[i+1],
 setInterval(eng,500);
 // ▶ / ⏸ : ओवरले के बाएँ-नीचे दो छोटे गोल बटन (सिर्फ़ Overlay Touch ON हो तब दिखते हैं)
 {const st=document.createElement("style");st.textContent="#pp{position:fixed;z-index:80;display:none;gap:10px;touch-action:manipulation}#pp b{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#000a;border:1px solid #fff6;cursor:pointer;-webkit-tap-highlight-color:transparent}#pp b.on{background:#16a34add;border-color:#fff}#pp svg{width:10px;height:10px;fill:#fff;pointer-events:none}";document.head.appendChild(st);
-const pp=document.createElement("div");pp.id="pp";pp.innerHTML='<b id="ppPlay"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></b><b id="ppPause"><svg viewBox="0 0 10 10"><path d="M2 1h2.2v8H2zM5.8 1H8v8H5.8z"/></svg></b>';document.body.appendChild(pp);
+const pp=document.createElement("div");pp.id="pp";pp.innerHTML='<b id="ppPlay"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></b><b id="ppPause"><svg viewBox="0 0 10 10"><path d="M2 1h2.2v8H2zM5.8 1H8v8H5.8z"/></svg></b><b id="ppUp"><svg viewBox="0 0 10 10"><path d="M5 1l3.6 4H6.2v4H3.8V5H1.4z"/></svg></b><input id="ppFile" type="file" accept=".csv,.txt,.xlsx,.xls" style="display:none">';document.body.appendChild(pp);
 const startQ=(i,c,now)=>{const s=Math.max(1,+c.secs||30);return{q:bank[i],sel:-1,show:{question:1,answer:0,explanation:0},timer:c.autoTimer==="auto"?{running:true,endsAt:now+s*1000,left:0,total:s}:{running:false,left:s,total:s},act:null,paused:0,actLeft:null,actK:null}};
 const play=()=>{const d=v.data||{},c=d.cfg||{},now=Date.now();if(!bank.length)return;
 if(!d.q){apply(startQ(0,c,now));return}
@@ -56,6 +56,10 @@ if(d.paused){const p={paused:0,actLeft:null,actK:null},t=d.timer;if(t&&!t.runnin
 const i=bank.findIndex(q=>q.n===d.q.n&&q.question===d.q.question);if(d.show&&d.show.answer&&!d.act&&i>=0&&i<bank.length-1)apply(startQ(i+1,c,now))};
 const pause=()=>{const d=v.data||{},now=Date.now();if(!d.q||d.paused)return;const p={paused:1},t=d.timer;if(t&&t.running)p.timer={running:false,left:Math.max(1,Math.ceil((t.endsAt-now)/1000)),total:t.total};if(d.act&&d.act.at){p.actLeft=Math.max(0,d.act.at-now);p.actK=d.act.k;p.act=null}apply(p)};
 const hit=(id,f)=>document.getElementById(id).addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();f()});hit("ppPlay",play);hit("ppPause",pause);
+const fi=document.getElementById("ppFile");hit("ppUp",()=>fi.click());
+fi.onchange=async()=>{const f=fi.files[0];fi.value="";if(!f)return;try{const nb=parse(await readFile(f));if(!nb.length){alert("इस फ़ाइल से कोई सवाल नहीं पढ़ पाया (कॉलम: No, Question, A, B, C, D, Answer, Explanation)");return}
+bank=nb;const at=Date.now();await setData("smartOverlay/canvas/bank",JSON.parse(JSON.stringify(nb)));await setData("smartOverlay/canvas/bankAt",at);const c=(v.data||{}).cfg||{},s=Math.max(1,+c.secs||30);
+apply({q:null,sel:-1,show:{question:1,answer:0,explanation:0},timer:{running:false,left:s,total:s},act:null,paused:0,actLeft:null,actK:null,total:nb.length,up:at})}catch(e){alert("फ़ाइल एरर: "+e.message)}};
 const place=()=>{const d=v.data||{};pp.style.display=d.touchControls?"flex":"none";const r=cv.getBoundingClientRect();pp.style.left=Math.round(r.left+8)+"px";pp.style.bottom=Math.max(8,Math.round(innerHeight-r.bottom+8))+"px";document.getElementById("ppPlay").classList.toggle("on",!!d.q&&!d.paused);document.getElementById("ppPause").classList.toggle("on",!!d.paused)};setInterval(place,400)}
 // हल्का मोड: ?lite=1 जबरन चालू, ?lite=0 बंद; वरना फ़्रेम-रेट धीमा दिखे तो अपने-आप चालू
 {const q=new URLSearchParams(location.search).get("lite"),set=on=>{on?cv.dataset.lite="1":delete cv.dataset.lite};
