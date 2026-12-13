@@ -1,12 +1,19 @@
 import*as St from"./store.js";import{correctIndex}from"./render.js?v=ck7";import{listenData,setData}from"../firebase.js";
 const $=i=>document.getElementById(i)||document.createElement("i");let bank=JSON.parse(localStorage.sq||"[]"),qi=0;
-export function parse(t){const d=(t.split("\n")[0]||"").includes("\t")?"\t":",",rows=[];let r=[],c="",q=false;
+export function parse(t){t=String(t||"").replace(/^\uFEFF/,"");const l0=t.split("\n")[0]||"",cnt=c=>l0.split(c).length-1,d=cnt("\t")>0&&cnt("\t")>=cnt(",")?"\t":cnt(";")>cnt(",")?";":",",RW=[];let r=[],c="",q=false;
 for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
-else if(h=='"')q=true;else if(h==d){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&t[i+1]=="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=h}
-if(c||r.length){r.push(c);rows.push(r)}
-return rows.filter(r=>r.some(x=>x.trim())).filter((r,i)=>!(i==0&&/question/i.test(r[1]||""))).map((r,i)=>{
-const o=[r[2],r[3],r[4],r[5]].filter(x=>x&&x.trim()),a=(r[6]||"").trim(),L="ABCD".indexOf(a.toUpperCase());
-return{n:i+1,question:r[1]||"",options:o,answer:L>=0&&a.length==1&&o[L]?a.toUpperCase()+". "+o[L]:a,explanation:r[7]||""}})}
+else if(h=='"')q=true;else if(h==d){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&t[i+1]=="\n")i++;r.push(c);RW.push(r);r=[];c=""}else c+=h}
+if(c||r.length){r.push(c);RW.push(r)}
+const rows=RW.filter(r=>r.some(x=>String(x).trim()));if(!rows.length)return[];
+// कॉलम पहचान: हेडर से (Question/A/B/C/D/Answer/Explanation, हिंदी नाम भी); हेडर न हो तो पहला कॉलम नंबर है या नहीं उससे
+const H=rows[0].map(x=>String(x).trim()),f=re=>H.findIndex(x=>re.test(x)),qI=f(/^(question|que|ques|सवाल|प्रश्न)/i),hasH=qI>=0;let m;
+if(hasH){const o=l=>f(new RegExp("^(option\\s*|विकल्प\\s*)?"+l+"[\\s.)]*$","i"));m={q:qI,o:[o("a"),o("b"),o("c"),o("d")],a:f(/^(correct\s*)?(answer|ans|उत्तर|जवाब|सही)/i),e:f(/^(explanation|expl|solution|व्याख्या|स्पष्टीकरण|समझाइश)/i)};
+if(m.o.some(x=>x<0)){const b=qI+1;m.o=[b,b+1,b+2,b+3]}if(m.a<0)m.a=m.o[3]+1;if(m.e<0)m.e=m.a+1}
+else{const k=/^\s*\d+\s*$/.test(rows[0][0]||"")?1:0;m={q:k,o:[k+1,k+2,k+3,k+4],a:k+5,e:k+6}}
+return rows.slice(hasH?1:0).map((r,i)=>{const g=x=>String(r[x]==null?"":r[x]);
+const o=m.o.map(x=>g(x)).filter(x=>x.trim());let a=g(m.a).trim();if(/^[1-4]$/.test(a))a="ABCD"[+a-1];
+const L="ABCD".indexOf(a.toUpperCase());
+return{n:i+1,question:g(m.q),options:o,answer:L>=0&&a.length==1&&o[L]?a.toUpperCase()+". "+o[L]:a,explanation:g(m.e)}}).filter(x=>x.question.trim())}
 
 const f2=n=>String(n).padStart(2,"0"),fmt=s=>f2(Math.floor(s/60))+":"+f2(s%60);
 // Auto/Manual सेटिंग फ़ोन में याद रहती हैं
@@ -45,13 +52,13 @@ const hideAns=()=>{stopPend();D.show.answer=0;sync()};
 const showExp=()=>{if(!D.q)return;stopPend();D.show.explanation=1;sync();if(D.show.answer)queueNext()};
 const hideExp=()=>{stopPend();D.show.explanation=0;sync()};
 const pick=i=>{if(!D.q||D.show.answer)return;D.sel=D.sel===i?-1:i;sync()};
-const load=t=>{bank=parse(t);localStorage.sq=JSON.stringify(bank);pubBank();qi=0;stopPend();D.q=null;D.sel=-1;D.show={question:1,answer:0,explanation:0};D.timer={running:false,left:secs(),total:secs()};sync()};
+const load=t=>{bank=parse(t);if(!bank.length){alert("इस फ़ाइल से कोई सवाल नहीं पढ़ पाया। कॉलम इस क्रम में चाहिए: No, Question, A, B, C, D, Answer, Explanation (पहली लाइन में नाम)।");return}alert(bank.length+" सवाल लोड हुए ("+(bank.filter(q=>q.options.length<2).length?"कुछ सवालों में विकल्प कम हैं — फ़ाइल जाँचो":"सब ठीक")+")");localStorage.sq=JSON.stringify(bank);pubBank();qi=0;stopPend();D.q=null;D.sel=-1;D.show={question:1,answer:0,explanation:0};D.timer={running:false,left:secs(),total:secs()};sync()};
 $("startQuiz").onclick=()=>go(0);
 const addOne=()=>{const question=$("newQ").value.trim();if(!question)return alert("सवाल लिखिए");const options=[$("newA").value,$("newB").value,$("newC").value,$("newD").value].map(x=>x.trim());if(options.some(x=>!x))return alert("चारों विकल्प भरें");const key=$("newCorrect").value,answer=key+". "+options["ABCD".indexOf(key)];bank.push({n:bank.length+1,question,options,answer,explanation:$("newExplain").value.trim()});localStorage.sq=JSON.stringify(bank);pubBank();$("newQ").value="";["newA","newB","newC","newD","newExplain"].forEach(id=>$(id).value="");go(bank.length-1);};
 $("addQuestion").onclick=addOne;
 $("importBtn").onclick=()=>load($("csv").value);
 const XL=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=()=>no(new Error("Excel लाइब्रेरी लोड नहीं हुई"));document.head.appendChild(s)});
-$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(/\.xlsx?$/i.test(f.name)){await XL();const w=XLSX.read(await f.arrayBuffer());load(XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]],{FS:"\t"}))}else load(await f.text())}catch(x){alert("फ़ाइल एरर: "+x.message)}e.target.value=""};
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(/\.xlsx?$/i.test(f.name)){await XL();const w=XLSX.read(await f.arrayBuffer());load(XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]],{FS:"\t"}))}else{const u=new Uint8Array(await f.arrayBuffer()),e=u[0]==255&&u[1]==254?"utf-16le":u[0]==254&&u[1]==255?"utf-16be":"utf-8";load(new TextDecoder(e).decode(u))}}catch(x){alert("फ़ाइल एरर: "+x.message)}e.target.value=""};
 $("prev").onclick=()=>go(qi-1);$("next").onclick=()=>D.q?go(qi+1):go(0);$("rand").onclick=()=>go(Math.floor(Math.random()*bank.length));
 $("goBtn").onclick=()=>go((+$("goto").value||1)-1);
 OP.forEach((id,i)=>$(id).onclick=()=>pick(i));
