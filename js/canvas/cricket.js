@@ -200,4 +200,8 @@ export const CK_CSS=`
 .cv[data-theme="cricket"] .op.sel b,.cv[data-theme="cricket"] .op.ok b,.cv[data-theme="cricket"] .op.bad b{background:#fff}
 @keyframes ckIn{from{opacity:0;transform:translateX(-3cqw)}to{opacity:1}}
 @keyframes ckLive{50%{opacity:.55}}
+
+/* हल्का मोड: धीमे फ़ोन पर सिर्फ़ सजावटी एनिमेशन बंद (खिलाड़ी, ticker, स्कोरबोर्ड वैसे ही) */
+.cv[data-lite] .ck-gl,.cv[data-lite] .ck-wv,.cv[data-lite] .ck-flg,.cv[data-lite] .ck-flag,.cv[data-lite] .ck-fw,.cv[data-lite] .ck-pc{display:none!important}
+.cv[data-lite]::before{animation:none!important}
 `;

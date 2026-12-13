@@ -22,7 +22,7 @@ html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden
 <body><div id="theme-bg" data-theme="classic"></div><div id="cv"></div>
 <script>(function(){var q=location.search,m=q.match(/bg=([0-9a-fA-F]{6})/),c=m?"#"+m[1]:(q.indexOf("preview")>-1?"#1b2430":"");if(c)document.documentElement.style.background=document.body.style.background=c})()</script>
 <script type="module">
-import{listenData,updateData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js?v=ck6";
+import{listenData,updateData}from"./js/firebase.js";import{renderCanvas,tick}from"./js/canvas/render.js?v=ck7";
 const cv=document.getElementById("cv"),bg=document.getElementById("theme-bg"),RT={"16:9":16/9,"9:16":9/16};let v={},inf=null;
 if(location.search.includes("info")){inf=document.createElement("div");inf.style.cssText="position:fixed;left:4px;top:4px;z-index:9;color:#0f0;background:#000a;font:12px monospace;padding:2px 4px";document.body.appendChild(inf)}
 let comp=false;
@@ -46,5 +46,8 @@ const a=d.act;if(!a||!a.at||now<=a.at+GRACE)return;
 if(a.k==="exp"){apply({show:{...sh,explanation:1},act:nx()})}
 else if(a.k==="next"&&!last){const s=Math.max(1,+c.secs||30);apply({q:bank[i+1],sel:-1,show:{question:1,answer:0,explanation:0},timer:c.autoTimer==="auto"?{running:true,endsAt:now+s*1000,left:0,total:s}:{running:false,left:s,total:s},act:null})}};
 setInterval(eng,500);
+// हल्का मोड: ?lite=1 जबरन चालू, ?lite=0 बंद; वरना फ़्रेम-रेट धीमा दिखे तो अपने-आप चालू
+{const q=new URLSearchParams(location.search).get("lite"),set=on=>{on?cv.dataset.lite="1":delete cv.dataset.lite};
+if(q==="1")set(true);else if(q!=="0"){let n=0,t0=0,slow=0;const f=t=>{if(!t0)t0=t;n++;if(t-t0>=3000){const fps=n*1000/(t-t0);if(document.visibilityState==="visible"&&fps<42)slow++;else slow=0;if(slow>=2)set(true);n=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)}}
 addEventListener("resize",draw);fit();setInterval(()=>tick(cv,v.data||{}),250);
 </script></body></html>
